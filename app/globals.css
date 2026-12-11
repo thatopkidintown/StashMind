@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #0e0b14;
+  --bg-surface: #171320;
+  --bg-surface-elevated: #1f1a2b;
+  --text-primary: #ffffff;
+  --text-muted: #a49fb2;
+  --border-subtle: rgba(255, 255, 255, 0.1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  touch-action: manipulation;
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(
+      circle at 20% 0%,
+      rgba(139, 92, 246, 0.16) 0%,
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 85% 15%,
+      rgba(245, 158, 11, 0.1) 0%,
+      transparent 40%
+    );
+  background-attachment: fixed;
+  color: var(--text-primary);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-editorial {
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.glass-surface {
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(16px);
+}
+
+.glass-surface-elevated {
+  background-color: #171320;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.7);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+}

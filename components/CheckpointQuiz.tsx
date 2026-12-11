@@ -1,0 +1,334 @@
+"use client";
+
+import React, { useState } from "react";
+import { playLessonPass, playQuizCorrect, playQuizWrong } from "@/lib/sounds";
+import {
+  ArrowRight,
+  Award,
+  CheckCircle2,
+  RotateCcw,
+  Sparkles,
+  Trophy,
+  XCircle,
+} from "lucide-react";
+import { motion } from "framer-motion";
+import { QUIZ_PASS_THRESHOLD } from "@/lib/gamification";
+import type { DiscussionData, QuizQuestionData } from "@/lib/types";
+
+interface CheckpointQuizProps {
+  bookTitle: string;
+  discussion: DiscussionData;
+  hasNextDiscussion: boolean;
+  onReviewCards: () => void;
+  onSubmitQuiz: (
+    correctCount: number,
+    totalCount: number
+  ) => Promise<{
+    passed: boolean;
+    xpAwarded: number;
+    bookCompletedBonus: number;
+  }>;
+  onAdvanceNext: () => void;
+  onFinishBook: () => void;
+}
+
+export function CheckpointQuiz({
+  bookTitle,
+  discussion,
+  hasNextDiscussion,
+  onReviewCards,
+  onSubmitQuiz,
+  onAdvanceNext,
+  onFinishBook,
+}: CheckpointQuizProps) {
+  const questions: QuizQuestionData[] = discussion.quizQuestions;
+  const [questionIdx, setQuestionIdx] = useState(0);
+  const [selectedOption, setSelectedOption] = useState<number | null>(null);
+  const [correctCount, setCorrectCount] = useState(0);
+  const [isFinished, setIsFinished] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [result, setResult] = useState<{
+    passed: boolean;
+    xpAwarded: number;
+    bookCompletedBonus: number;
+  } | null>(null);
+
+  const currentQuestion = questions[questionIdx];
+  const hasAnswered = selectedOption !== null;
+  const isCorrect =
+    hasAnswered && selectedOption === currentQuestion?.correctIndex;
+
+  const handleSelectOption = (optionIndex: number) => {
+    if (hasAnswered) return;
+    setSelectedOption(optionIndex);
+    if (optionIndex === currentQuestion.correctIndex) {
+      setCorrectCount((c) => c + 1);
+      playQuizCorrect();
+    } else {
+      playQuizWrong();
+    }
+  };
+
+  const handleNextQuestion = async () => {
+    if (!hasAnswered) return;
+
+    if (questionIdx + 1 < questions.length) {
+      setQuestionIdx((i) => i + 1);
+      setSelectedOption(null);
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const serverResult = await onSubmitQuiz(correctCount, questions.length);
+      setResult(serverResult);
+      setIsFinished(true);
+      if (serverResult.passed) {
+        playLessonPass();
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleRetryQuiz = () => {
+    setQuestionIdx(0);
+    setSelectedOption(null);
+    setCorrectCount(0);
+    setIsFinished(false);
+    setResult(null);
+  };
+
+  if (isFinished && result) {
+    const scorePercent = Math.round(
+      (correctCount / Math.max(1, questions.length)) * 100
+    );
+    const passed = result.passed;
+
+    return (
+      <motion.div
+        initial={{ opacity: 0, scale: 0.96 }}
+        animate={{ opacity: 1, scale: 1 }}
+        className="glass-surface-elevated mx-auto w-full max-w-lg rounded-[28px] p-6 text-center sm:p-8"
+      >
+        <div
+          className={`mx-auto flex h-16 w-16 items-center justify-center rounded-2xl ${
+            passed
+              ? "bg-emerald-400/20 text-emerald-300"
+              : "bg-red-400/20 text-red-300"
+          }`}
+        >
+          {passed ? (
+            result.bookCompletedBonus > 0 ? (
+              <Trophy className="h-8 w-8 text-amber-300" />
+            ) : (
+              <Award className="h-8 w-8" />
+            )
+          ) : (
+            <XCircle className="h-8 w-8" />
+          )}
+        </div>
+
+        <p className="mt-4 text-xs font-bold uppercase tracking-wider text-[#A49FB2]">
+          Checkpoint Quiz Result
+        </p>
+        <h2 className="font-editorial mt-1 text-2xl font-bold text-white sm:text-3xl">
+          {passed
+            ? result.bookCompletedBonus > 0
+              ? "Book Completed!"
+              : "Discussion Mastered!"
+            : "Almost There — Review & Retry"}
+        </h2>
+
+        <div className="mt-4 inline-flex items-center gap-3 rounded-full border border-white/15 bg-white/10 px-5 py-2">
+          <span className="text-2xl font-extrabold text-white">
+            {correctCount}/{questions.length}
+          </span>
+          <span className="text-xs font-semibold text-[#D0CBE0]">
+            ({scorePercent}% · {Math.round(QUIZ_PASS_THRESHOLD * 100)}% needed)
+          </span>
+        </div>
+
+        {passed && result.xpAwarded > 0 && (
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/20 px-3.5 py-1 text-xs font-bold text-amber-300">
+              <Sparkles className="h-3.5 w-3.5" />+{result.xpAwarded} XP Earned
+            </span>
+            {result.bookCompletedBonus > 0 && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/20 px-3.5 py-1 text-xs font-bold text-emerald-300">
+                <Trophy className="h-3.5 w-3.5" />+
+                {result.bookCompletedBonus} XP Book Bonus!
+              </span>
+            )}
+          </div>
+        )}
+
+        <p className="mt-4 text-sm leading-relaxed text-[#A49FB2]">
+          {passed
+            ? hasNextDiscussion
+              ? `You unlocked the next Discussion in ${bookTitle}.`
+              : `You've conquered every Discussion in ${bookTitle}!`
+            : "Review the Idea Flashcards for this Discussion to sharpen recall, then retake the checkpoint quiz to unlock the next section."}
+        </p>
+
+        <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
+          {passed ? (
+            hasNextDiscussion ? (
+              <button
+                type="button"
+                onClick={onAdvanceNext}
+                className="flex flex-1 items-center justify-center gap-2 rounded-full bg-emerald-400 px-5 py-3 text-sm font-bold text-[#061E19] shadow-sm transition hover:bg-emerald-300"
+              >
+                Unlock & Start Next Discussion
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onFinishBook}
+                className="flex flex-1 items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-[#0E0B14] shadow-sm transition hover:bg-white/90"
+              >
+                Back to Library
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            )
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={onReviewCards}
+                className="flex flex-1 items-center justify-center gap-2 rounded-full bg-white px-4 py-3 text-sm font-bold text-[#0E0B14] transition hover:bg-white/90"
+              >
+                <RotateCcw className="h-4 w-4" />
+                Review Cards & Retry
+              </button>
+              <button
+                type="button"
+                onClick={handleRetryQuiz}
+                className="flex items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/20"
+              >
+                Retake Now
+              </button>
+            </>
+          )}
+        </div>
+      </motion.div>
+    );
+  }
+
+  if (!currentQuestion) return null;
+
+  return (
+    <motion.div
+      key={currentQuestion.id}
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="glass-surface-elevated mx-auto w-full max-w-lg rounded-[28px] p-5 sm:p-7"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+          Checkpoint Quiz ·{" "}
+          {currentQuestion.type === "fill-concept"
+            ? "Fill the Concept"
+            : "Comprehension"}
+        </span>
+        <span className="text-xs font-bold text-[#A49FB2]">
+          Question {questionIdx + 1} of {questions.length}
+        </span>
+      </div>
+
+      <h2 className="font-editorial mt-4 text-xl font-bold leading-snug text-white sm:text-2xl">
+        {currentQuestion.prompt}
+      </h2>
+
+      <div className="mt-5 space-y-2.5">
+        {currentQuestion.options.map((option, idx) => {
+          const isSelected = selectedOption === idx;
+          const isRightAnswer = idx === currentQuestion.correctIndex;
+
+          let cardStyle =
+            "border-white/10 bg-white/5 text-white hover:border-white/25 hover:bg-white/10";
+          if (hasAnswered) {
+            if (isRightAnswer) {
+              cardStyle =
+                "border-emerald-400 bg-emerald-400/15 text-emerald-100 ring-1 ring-emerald-400/40";
+            } else if (isSelected && !isRightAnswer) {
+              cardStyle =
+                "border-red-400 bg-red-400/15 text-red-100 ring-1 ring-red-400/40";
+            } else {
+              cardStyle = "border-white/10 bg-white/[0.02] text-white/40";
+            }
+          }
+
+          return (
+            <button
+              key={idx}
+              type="button"
+              disabled={hasAnswered}
+              onClick={() => handleSelectOption(idx)}
+              className={`flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-left text-sm font-medium transition-all ${cardStyle}`}
+            >
+              <div className="flex items-center gap-3">
+                <span
+                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                    hasAnswered && isRightAnswer
+                      ? "bg-emerald-400 text-[#061E19]"
+                      : hasAnswered && isSelected && !isRightAnswer
+                        ? "bg-red-400 text-[#2A0909]"
+                        : "bg-white/10 text-[#D0CBE0]"
+                  }`}
+                >
+                  {String.fromCharCode(65 + idx)}
+                </span>
+                <span>{option}</span>
+              </div>
+              {hasAnswered && isRightAnswer && (
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400" />
+              )}
+              {hasAnswered && isSelected && !isRightAnswer && (
+                <XCircle className="h-5 w-5 shrink-0 text-red-400" />
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {hasAnswered && (
+        <motion.div
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          className={`mt-4 rounded-2xl border p-3.5 text-xs leading-relaxed ${
+            isCorrect
+              ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-100"
+              : "border-red-400/30 bg-red-400/10 text-red-100"
+          }`}
+        >
+          <p className="font-bold">
+            {isCorrect ? "Spot on!" : "Not quite — here is why:"}
+          </p>
+          <p className="mt-1 opacity-90">{currentQuestion.explanation}</p>
+        </motion.div>
+      )}
+
+      <div className="mt-5">
+        <button
+          type="button"
+          disabled={!hasAnswered || submitting}
+          onClick={handleNextQuestion}
+          className={`flex w-full items-center justify-center gap-2 rounded-full py-3.5 text-sm font-bold transition ${
+            hasAnswered
+              ? "bg-white text-[#0E0B14] shadow-sm hover:bg-white/90"
+              : "cursor-not-allowed bg-white/10 text-white/40"
+          }`}
+        >
+          {submitting
+            ? "Calculating Score..."
+            : questionIdx + 1 < questions.length
+              ? "Next Question"
+              : "See Checkpoint Score"}
+          <ArrowRight className="h-4 w-4" />
+        </button>
+      </div>
+    </motion.div>
+  );
+}

@@ -1,0 +1,269 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Book {
+  id              String       @id
+  title           String
+  author          String
+  category        String
+  description     String
+  coverPalette    String       @default("amber")
+  readTimeMinutes Int          @default(12)
+  isAiGenerated   Boolean      @default(false)
+  createdAt       DateTime     @default(now())
+  discussions     Discussion[]
+}
+
+model Discussion {
+  id               String         @id
+  bookId           String
+  book             Book           @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  order            Int
+  title            String
+  subtitle         String
+  estimatedMinutes Int            @default(4)
+  cards            Flashcard[]
+  quizQuestions    QuizQuestion[]
+
+  @@unique([bookId, order])
+}
+
+model Flashcard {
+  id           String     @id
+  discussionId String
+  discussion   Discussion @relation(fields: [discussionId], references: [id], onDelete: Cascade)
+  order        Int
+  headline     String
+  quote        String
+  bulletsJson  String
+  takeaway     String
+
+  @@unique([discussionId, order])
+}
+
+model QuizQuestion {
+  id           String     @id
+  discussionId String
+  discussion   Discussion @relation(fields: [discussionId], references: [id], onDelete: Cascade)
+  order        Int
+  type         String     @default("multiple-choice")
+  prompt       String
+  optionsJson  String
+  correctIndex Int
+  explanation  String
+
+  @@unique([discussionId, order])
+}
+
+model UserState {
+  id                         String   @id @default("default-reader")
+  xp                         Int      @default(0)
+  streak                     Int      @default(1)
+  dailyGoalXp                Int      @default(100)
+  dailyXpEarned              Int      @default(0)
+  lastActiveDate             String   @default("")
+  readCardIdsJson            String   @default("[]")
+  completedDiscussionIdsJson String   @default("[]")
+  completedBookIdsJson       String   @default("[]")
+  stashedCardIdsJson         String   @default("[]")
+  tokens                     Int      @default(0)
+  equippedItemsJson          String   @default("{}")
+  updatedAt                  DateTime @updatedAt
+}
+
+// --- Phase 1: Content Quality, Deduplication & Moderation ---
+
+model FeatureFlag {
+  key         String   @id
+  enabled     Boolean  @default(true)
+  description String
+  updatedAt   DateTime @updatedAt
+}
+
+model ConceptCluster {
+  id              String   @id
+  label           String
+  canonicalCardId String?
+  memberCount     Int      @default(1)
+  createdAt       DateTime @default(now())
+}
+
+model IdeaQuality {
+  cardId           String   @id
+  specificity      Float    @default(0.75)
+  actionability    Float    @default(0.75)
+  evidence         Float    @default(0.7)
+  originality      Float    @default(0.8)
+  contextScore     Float    @default(0.7)
+  sourceQuality    Float    @default(0.8)
+  feedbackScore    Float    @default(0.75)
+  compositeScore   Float    @default(75.0)
+  clusterId        String?
+  isCanonical      Boolean  @default(true)
+  moderationStatus String   @default("approved") // approved | flagged | needs_revision | removed
+  updatedAt        DateTime @updatedAt
+}
+
+model ContentFeedback {
+  id           String    @id
+  userId       String    @default("default-reader")
+  contentId    String
+  contentType  String    @default("flashcard") // flashcard | post | comment
+  feedbackType String // useful | not_useful | too_generic | inaccurate | duplicate | misleading | low_quality | unsafe | missing_context
+  comment      String?
+  status       String    @default("open") // open | reviewed | needs_revision | removed | merged
+  resolution   String?
+  createdAt    DateTime  @default(now())
+  resolvedAt   DateTime?
+}
+
+// --- Phase 2: Spaced Repetition, Active Recall & Application ---
+
+model SpacedReview {
+  id                String    @id
+  userId            String    @default("default-reader")
+  cardId            String
+  intervalDays      Int       @default(1)
+  easeFactor        Float     @default(2.5)
+  repetitions       Int       @default(0)
+  nextReviewAt      DateTime
+  lastReviewedAt    DateTime?
+  lastRating        String? // easy | good | hard | forgot
+  recallSuccess     Boolean   @default(true)
+  confidence        Int       @default(3) // 1-5
+  retrievalPrompt   String?
+  userExplanation   String?
+  applicationPrompt String?
+  createdAt         DateTime  @default(now())
+
+  @@unique([userId, cardId])
+}
+
+model ActionItem {
+  id           String    @id
+  userId       String    @default("default-reader")
+  cardId       String
+  title        String
+  dueDate      DateTime?
+  completed    Boolean   @default(false)
+  completedAt  DateTime?
+  reflection   String?
+  linkedPostId String?
+  createdAt    DateTime  @default(now())
+}
+
+// --- Phase 3: Multi-Dimensional Gamification & Streak Protection ---
+
+model UserLearningScores {
+  userId             String   @id @default("default-reader")
+  understandingScore Float    @default(0)
+  applicationScore   Float    @default(0)
+  consistencyScore   Float    @default(0)
+  depthScore         Float    @default(0)
+  contributionScore  Float    @default(0)
+  streakFreezes      Int      @default(1)
+  leaderboardOptOut  Boolean  @default(false)
+  updatedAt          DateTime @updatedAt
+}
+
+// --- Phase 4: Social Learning, Reading Rooms & Moderation ---
+
+model ReadingRoom {
+  id          String   @id
+  bookId      String
+  title       String
+  description String
+  privacy     String   @default("public") // public | followers | private
+  createdAt   DateTime @default(now())
+}
+
+model DiscussionThread {
+  id             String   @id
+  roomId         String
+  bookId         String
+  cardId         String?
+  userId         String   @default("default-reader")
+  title          String
+  body           String
+  isAppStory     Boolean  @default(false)
+  privacy        String   @default("public") // public | followers | private
+  qualityScore   Float    @default(1.0)
+  moderationFlag Boolean  @default(false)
+  createdAt      DateTime @default(now())
+}
+
+model LearningReaction {
+  id           String   @id
+  userId       String   @default("default-reader")
+  targetId     String
+  targetType   String   @default("thread") // thread | post | card
+  reactionType String // useful | changed_view | need_context | disagree | applied_this
+  createdAt    DateTime @default(now())
+
+  @@unique([userId, targetId, reactionType])
+}
+
+model UserModerationAction {
+  id         String   @id
+  userId     String   @default("default-reader")
+  targetUser String
+  actionType String // block | mute
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, targetUser, actionType])
+}
+
+// --- Analytics ---
+
+model AnalyticsEvent {
+  id           String   @id
+  userId       String   @default("default-reader")
+  eventType    String
+  entityId     String?
+  metadataJson String   @default("{}")
+  createdAt    DateTime @default(now())
+}
+
+// --- Short-Form Video Reels, Book Badges & Token Shop ---
+
+model VideoReel {
+  id         String   @id
+  userId     String   @default("default-reader")
+  authorName String   @default("Reader")
+  bookId     String
+  bookTitle  String
+  title      String
+  caption    String
+  videoUrl   String
+  likes      Int      @default(0)
+  views      Int      @default(0)
+  createdAt  DateTime @default(now())
+}
+
+model UserBadge {
+  id          String   @id
+  userId      String   @default("default-reader")
+  bookId      String
+  bookTitle   String
+  badgeTier   String
+  title       String
+  description String
+  earnedAt    DateTime @default(now())
+
+  @@unique([userId, bookId, badgeTier])
+}
+
+model ShopPurchase {
+  id          String   @id
+  userId      String   @default("default-reader")
+  itemId      String
+  purchasedAt DateTime @default(now())
+
+  @@unique([userId, itemId])
+}
