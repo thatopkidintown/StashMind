@@ -78,7 +78,7 @@ export function HomeView({
   const levelInfo = getReaderLevel(progress.xp);
   const heatmap = buildHeatmapMatrix(progress.dailyXpEarned);
 
-  // Books user has started or fallback to first 2 books
+  // Only show genuinely started books (>0%) in Continue Reading; otherwise show Recommended for You
   const startedBooks = books.filter((b) =>
     b.discussions.some(
       (d) =>
@@ -86,8 +86,10 @@ export function HomeView({
         d.cards.some((c) => progress.readCardIds.includes(c.id))
     )
   );
-  const continueReadingBooks =
-    startedBooks.length > 0 ? startedBooks : books.slice(0, 2);
+  const hasStartedBooks = startedBooks.length > 0;
+  const continueReadingBooks = hasStartedBooks
+    ? startedBooks.slice(0, 2)
+    : books.slice(0, 2);
 
   const friendsReading = [
     {
@@ -158,10 +160,12 @@ export function HomeView({
         </div>
       </motion.section>
 
-      {/* Continue Reading Section */}
+      {/* Continue Reading / Recommended for You Section */}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold text-white">Continue Reading</h2>
+          <h2 className="text-base font-bold text-white">
+            {hasStartedBooks ? "Continue Reading" : "Recommended for You"}
+          </h2>
           <button
             type="button"
             onClick={onGoExplore}

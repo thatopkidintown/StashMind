@@ -323,16 +323,19 @@ function applyDailyRollover(state: UserProgressState): UserProgressState {
 
 function awardXpAndRollStreak(
   state: UserProgressState,
-  deltaXp: number
+  deltaXp: number,
+  rollStreak = true
 ): UserProgressState {
   const today = getTodayDateKey();
   const yesterday = getYesterdayDateKey();
   let nextStreak = state.streak;
 
-  if (state.lastActiveDate === yesterday && deltaXp > 0) {
-    nextStreak = state.streak + 1;
-  } else if (!state.lastActiveDate) {
-    nextStreak = Math.max(1, state.streak);
+  if (rollStreak) {
+    if (state.lastActiveDate === yesterday && deltaXp > 0) {
+      nextStreak = state.streak + 1;
+    } else if (!state.lastActiveDate) {
+      nextStreak = Math.max(1, state.streak);
+    }
   }
 
   return {
@@ -343,7 +346,7 @@ function awardXpAndRollStreak(
         ? state.dailyXpEarned + deltaXp
         : deltaXp,
     streak: nextStreak,
-    lastActiveDate: today,
+    lastActiveDate: rollStreak ? today : state.lastActiveDate,
   };
 }
 
@@ -432,7 +435,7 @@ export async function recordCardRead(cardId: string): Promise<{
     return { progress: current, xpAwarded: 0 };
   }
 
-  const withXp = awardXpAndRollStreak(current, XP_REWARDS.CARD_READ);
+  const withXp = awardXpAndRollStreak(current, XP_REWARDS.CARD_READ, false);
   const next: UserProgressState = {
     ...withXp,
     readCardIds: [...withXp.readCardIds, cardId],

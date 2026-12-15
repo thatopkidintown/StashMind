@@ -20,7 +20,7 @@ export interface QuizQuestionData {
   id: string;
   discussionId: string;
   order: number;
-  type: "multiple-choice" | "fill-concept";
+  type: "multiple-choice" | "fill-concept" | "fill-in-the-blank" | "match" | "fact-or-fiction";
   prompt: string;
   options: string[];
   correctIndex: number;

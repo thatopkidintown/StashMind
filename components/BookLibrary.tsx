@@ -40,15 +40,23 @@ export function BookLibrary({
   const [showSearch, setShowSearch] = useState(false);
 
   const filteredBooks = useMemo(() => {
+    const normalize = (s: string) =>
+      s
+        .toLowerCase()
+        .replace(/['’`":;,.!?()-]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    const q = normalize(searchQuery);
     return books.filter((book) => {
       const matchesCat =
-        selectedCategory === "All" || book.category === selectedCategory;
-      const q = searchQuery.trim().toLowerCase();
+        q.length > 0 ||
+        selectedCategory === "All" ||
+        book.category === selectedCategory;
       const matchesQuery =
         !q ||
-        book.title.toLowerCase().includes(q) ||
-        book.author.toLowerCase().includes(q) ||
-        book.description.toLowerCase().includes(q);
+        normalize(book.title).includes(q) ||
+        normalize(book.author).includes(q) ||
+        normalize(book.description).includes(q);
       return matchesCat && matchesQuery;
     });
   }, [books, searchQuery, selectedCategory]);

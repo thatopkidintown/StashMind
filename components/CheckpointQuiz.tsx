@@ -44,6 +44,9 @@ export function CheckpointQuiz({
   const questions: QuizQuestionData[] = discussion.quizQuestions;
   const [questionIdx, setQuestionIdx] = useState(0);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
+  const [matchSelectedLeft, setMatchSelectedLeft] = useState<number | null>(null);
+  const [matchedPairs, setMatchedPairs] = useState<number[]>([]);
+  const [matchWrongPair, setMatchWrongPair] = useState<[number, number] | null>(null);
   const [correctCount, setCorrectCount] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -75,6 +78,9 @@ export function CheckpointQuiz({
     if (questionIdx + 1 < questions.length) {
       setQuestionIdx((i) => i + 1);
       setSelectedOption(null);
+      setMatchSelectedLeft(null);
+      setMatchedPairs([]);
+      setMatchWrongPair(null);
       return;
     }
 
@@ -228,9 +234,14 @@ export function CheckpointQuiz({
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
           Checkpoint Quiz ·{" "}
-          {currentQuestion.type === "fill-concept"
-            ? "Fill the Concept"
-            : "Comprehension"}
+          {currentQuestion.type === "fill-concept" ||
+          currentQuestion.type === "fill-in-the-blank"
+            ? "Fill in the Blank"
+            : currentQuestion.type === "match"
+              ? "Match Pairs"
+              : currentQuestion.type === "fact-or-fiction"
+                ? "Fact or Fiction"
+                : "Comprehension"}
         </span>
         <span className="text-xs font-bold text-[#A49FB2]">
           Question {questionIdx + 1} of {questions.length}
@@ -241,57 +252,180 @@ export function CheckpointQuiz({
         {currentQuestion.prompt}
       </h2>
 
-      <div className="mt-5 space-y-2.5">
-        {currentQuestion.options.map((option, idx) => {
-          const isSelected = selectedOption === idx;
-          const isRightAnswer = idx === currentQuestion.correctIndex;
-
-          let cardStyle =
-            "border-white/10 bg-white/5 text-white hover:border-white/25 hover:bg-white/10";
-          if (hasAnswered) {
-            if (isRightAnswer) {
-              cardStyle =
-                "border-emerald-400 bg-emerald-400/15 text-emerald-100 ring-1 ring-emerald-400/40";
-            } else if (isSelected && !isRightAnswer) {
-              cardStyle =
-                "border-red-400 bg-red-400/15 text-red-100 ring-1 ring-red-400/40";
+      {currentQuestion.type === "match" ? (
+        (() => {
+          const pairs = currentQuestion.options.map((opt, idx) => {
+            const [left, right] = opt.split("|").map((s) => s.trim());
+            return { idx, left: left || opt, right: right || opt };
+          });
+          const rightItems = [...pairs].sort((a, b) =>
+            a.right.localeCompare(b.right)
+          );
+          const handleMatchRight = (rightIdx: number) => {
+            if (hasAnswered || matchSelectedLeft === null) return;
+            if (matchSelectedLeft === rightIdx) {
+              const next = [...matchedPairs, rightIdx];
+              setMatchedPairs(next);
+              setMatchSelectedLeft(null);
+              playQuizCorrect();
+              if (next.length === pairs.length) {
+                setSelectedOption(currentQuestion.correctIndex);
+                setCorrectCount((c) => c + 1);
+              }
             } else {
-              cardStyle = "border-white/10 bg-white/[0.02] text-white/40";
+              playQuizWrong();
+              setMatchWrongPair([matchSelectedLeft, rightIdx]);
+              setTimeout(() => {
+                setMatchWrongPair(null);
+                setMatchSelectedLeft(null);
+              }, 500);
             }
-          }
+          };
 
           return (
-            <button
-              key={idx}
-              type="button"
-              disabled={hasAnswered}
-              onClick={() => handleSelectOption(idx)}
-              className={`flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-left text-sm font-medium transition-all ${cardStyle}`}
-            >
-              <div className="flex items-center gap-3">
-                <span
-                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                    hasAnswered && isRightAnswer
-                      ? "bg-emerald-400 text-[#061E19]"
-                      : hasAnswered && isSelected && !isRightAnswer
-                        ? "bg-red-400 text-[#2A0909]"
-                        : "bg-white/10 text-[#D0CBE0]"
-                  }`}
-                >
-                  {String.fromCharCode(65 + idx)}
-                </span>
-                <span>{option}</span>
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              <div className="space-y-2.5">
+                {pairs.map((p) => {
+                  const isMatched = matchedPairs.includes(p.idx);
+                  const isSelected = matchSelectedLeft === p.idx;
+                  const isWrong = matchWrongPair?.[0] === p.idx;
+                  return (
+                    <button
+                      key={`l-${p.idx}`}
+                      type="button"
+                      disabled={isMatched || hasAnswered}
+                      onClick={() => setMatchSelectedLeft(p.idx)}
+                      className={`w-full rounded-2xl border px-3 py-3 text-left text-xs font-semibold transition-all ${
+                        isMatched
+                          ? "border-emerald-400/50 bg-emerald-400/15 text-emerald-200 opacity-60"
+                          : isWrong
+                            ? "border-red-400 bg-red-400/20 text-red-100"
+                            : isSelected
+                              ? "border-sky-400 bg-sky-400/20 text-white ring-1 ring-sky-400/50"
+                              : "border-white/10 bg-white/5 text-white hover:border-white/25 hover:bg-white/10"
+                      }`}
+                    >
+                      {p.left}
+                    </button>
+                  );
+                })}
               </div>
-              {hasAnswered && isRightAnswer && (
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400" />
-              )}
-              {hasAnswered && isSelected && !isRightAnswer && (
-                <XCircle className="h-5 w-5 shrink-0 text-red-400" />
-              )}
-            </button>
+              <div className="space-y-2.5">
+                {rightItems.map((p) => {
+                  const isMatched = matchedPairs.includes(p.idx);
+                  const isWrong = matchWrongPair?.[1] === p.idx;
+                  return (
+                    <button
+                      key={`r-${p.idx}`}
+                      type="button"
+                      disabled={isMatched || hasAnswered || matchSelectedLeft === null}
+                      onClick={() => handleMatchRight(p.idx)}
+                      className={`w-full rounded-2xl border px-3 py-3 text-left text-xs font-semibold transition-all ${
+                        isMatched
+                          ? "border-emerald-400/50 bg-emerald-400/15 text-emerald-200 opacity-60"
+                          : isWrong
+                            ? "border-red-400 bg-red-400/20 text-red-100"
+                            : "border-white/10 bg-white/5 text-white hover:border-white/25 hover:bg-white/10 disabled:opacity-60"
+                      }`}
+                    >
+                      {p.right}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           );
-        })}
-      </div>
+        })()
+      ) : currentQuestion.type === "fill-in-the-blank" ? (
+        <div className="mt-5 flex flex-wrap gap-2.5">
+          {currentQuestion.options.map((option, idx) => {
+            const isSelected = selectedOption === idx;
+            const isRightAnswer = idx === currentQuestion.correctIndex;
+            let chipStyle =
+              "border-white/15 bg-white/5 text-white hover:border-white/30 hover:bg-white/10";
+            if (hasAnswered) {
+              if (isRightAnswer) {
+                chipStyle =
+                  "border-emerald-400 bg-emerald-400/20 text-emerald-100 ring-1 ring-emerald-400/40";
+              } else if (isSelected && !isRightAnswer) {
+                chipStyle =
+                  "border-red-400 bg-red-400/20 text-red-100 ring-1 ring-red-400/40";
+              } else {
+                chipStyle = "border-white/10 bg-white/[0.02] text-white/40";
+              }
+            }
+            return (
+              <button
+                key={idx}
+                type="button"
+                disabled={hasAnswered}
+                onClick={() => handleSelectOption(idx)}
+                className={`rounded-2xl border px-4 py-2.5 text-sm font-semibold transition-all ${chipStyle}`}
+              >
+                {option}
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <div
+          className={`mt-5 ${
+            currentQuestion.type === "fact-or-fiction"
+              ? "grid grid-cols-2 gap-3"
+              : "space-y-2.5"
+          }`}
+        >
+          {currentQuestion.options.map((option, idx) => {
+            const isSelected = selectedOption === idx;
+            const isRightAnswer = idx === currentQuestion.correctIndex;
+
+            let cardStyle =
+              "border-white/10 bg-white/5 text-white hover:border-white/25 hover:bg-white/10";
+            if (hasAnswered) {
+              if (isRightAnswer) {
+                cardStyle =
+                  "border-emerald-400 bg-emerald-400/15 text-emerald-100 ring-1 ring-emerald-400/40";
+              } else if (isSelected && !isRightAnswer) {
+                cardStyle =
+                  "border-red-400 bg-red-400/15 text-red-100 ring-1 ring-red-400/40";
+              } else {
+                cardStyle = "border-white/10 bg-white/[0.02] text-white/40";
+              }
+            }
+
+            return (
+              <button
+                key={idx}
+                type="button"
+                disabled={hasAnswered}
+                onClick={() => handleSelectOption(idx)}
+                className={`flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-left text-sm font-medium transition-all ${cardStyle}`}
+              >
+                <div className="flex items-center gap-3">
+                  <span
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                      hasAnswered && isRightAnswer
+                        ? "bg-emerald-400 text-[#061E19]"
+                        : hasAnswered && isSelected && !isRightAnswer
+                          ? "bg-red-400 text-[#2A0909]"
+                          : "bg-white/10 text-[#D0CBE0]"
+                    }`}
+                  >
+                    {String.fromCharCode(65 + idx)}
+                  </span>
+                  <span>{option}</span>
+                </div>
+                {hasAnswered && isRightAnswer && (
+                  <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400" />
+                )}
+                {hasAnswered && isSelected && !isRightAnswer && (
+                  <XCircle className="h-5 w-5 shrink-0 text-red-400" />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {hasAnswered && (
         <motion.div
