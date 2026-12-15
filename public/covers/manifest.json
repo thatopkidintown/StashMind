@@ -1,0 +1,952 @@
+[
+  {
+    "index": 1,
+    "title": "Atomic Habits",
+    "status": "included",
+    "size": "L",
+    "filename": "001_Atomic_Habits.jpg",
+    "width": 369,
+    "height": 500,
+    "cover_id": 12539702
+  },
+  {
+    "index": 2,
+    "title": "The 7 Habits of Highly Effective People",
+    "status": "included",
+    "size": "L",
+    "filename": "002_The_7_Habits_of_Highly_Effective_People.jpg",
+    "width": 329,
+    "height": 500,
+    "cover_id": 10079937
+  },
+  {
+    "index": 3,
+    "title": "The Power of Habit",
+    "status": "included",
+    "size": "L",
+    "filename": "003_The_Power_of_Habit.jpg",
+    "width": 424,
+    "height": 500,
+    "cover_id": 9078085
+  },
+  {
+    "index": 4,
+    "title": "Deep Work",
+    "status": "included",
+    "size": "L",
+    "filename": "004_Deep_Work.jpg",
+    "width": 331,
+    "height": 500,
+    "cover_id": 7988607
+  },
+  {
+    "index": 5,
+    "title": "The 5 AM Club",
+    "status": "included",
+    "size": "L",
+    "filename": "005_The_5_AM_Club.jpg",
+    "width": 329,
+    "height": 500,
+    "cover_id": 10326643
+  },
+  {
+    "index": 6,
+    "title": "Eat That Frog!",
+    "status": "included",
+    "size": "L",
+    "filename": "006_Eat_That_Frog.jpg",
+    "width": 345,
+    "height": 475,
+    "cover_id": 847534
+  },
+  {
+    "index": 7,
+    "title": "Getting Things Done",
+    "status": "included",
+    "size": "L",
+    "filename": "007_Getting_Things_Done.jpg",
+    "width": 320,
+    "height": 475,
+    "cover_id": 109288
+  },
+  {
+    "index": 8,
+    "title": "Essentialism",
+    "status": "omitted"
+  },
+  {
+    "index": 9,
+    "title": "The One Thing",
+    "status": "included",
+    "size": "L",
+    "filename": "009_The_One_Thing.jpg",
+    "width": 308,
+    "height": 500,
+    "cover_id": 8757842
+  },
+  {
+    "index": 10,
+    "title": "Make Time",
+    "status": "included",
+    "size": "L",
+    "filename": "010_Make_Time.jpg",
+    "width": 331,
+    "height": 500,
+    "cover_id": 14179816
+  },
+  {
+    "index": 11,
+    "title": "The 12 Week Year",
+    "status": "included",
+    "size": "L",
+    "filename": "011_The_12_Week_Year.jpg",
+    "width": 324,
+    "height": 500,
+    "cover_id": 14632659
+  },
+  {
+    "index": 12,
+    "title": "Tiny Habits",
+    "status": "included",
+    "size": "L",
+    "filename": "012_Tiny_Habits.jpg",
+    "width": 315,
+    "height": 475,
+    "cover_id": 9261174
+  },
+  {
+    "index": 13,
+    "title": "Finish",
+    "status": "included",
+    "size": "L",
+    "filename": "013_Finish.jpg",
+    "width": 333,
+    "height": 500,
+    "cover_id": 13180934
+  },
+  {
+    "index": 14,
+    "title": "The Now Habit",
+    "status": "included",
+    "size": "L",
+    "filename": "014_The_Now_Habit.jpg",
+    "width": 335,
+    "height": 500,
+    "cover_id": 8231849
+  },
+  {
+    "index": 15,
+    "title": "Indistractable",
+    "status": "included",
+    "size": "L",
+    "filename": "015_Indistractable.jpg",
+    "width": 317,
+    "height": 475,
+    "cover_id": 9129784
+  },
+  {
+    "index": 16,
+    "title": "Mindset",
+    "status": "included",
+    "size": "L",
+    "filename": "016_Mindset.jpg",
+    "width": 329,
+    "height": 500,
+    "cover_id": 746414
+  },
+  {
+    "index": 17,
+    "title": "Think and Grow Rich",
+    "status": "included",
+    "size": "L",
+    "filename": "017_Think_and_Grow_Rich.jpg",
+    "width": 306,
+    "height": 500,
+    "cover_id": 14542536
+  },
+  {
+    "index": 18,
+    "title": "The Magic of Thinking Big",
+    "status": "included",
+    "size": "L",
+    "filename": "018_The_Magic_of_Thinking_Big.jpg",
+    "width": 416,
+    "height": 475,
+    "cover_id": 480539
+  },
+  {
+    "index": 19,
+    "title": "Awaken the Giant Within",
+    "status": "included",
+    "size": "L",
+    "filename": "019_Awaken_the_Giant_Within.jpg",
+    "width": 475,
+    "height": 473,
+    "cover_id": 406852
+  },
+  {
+    "index": 20,
+    "title": "The Power of Positive Thinking",
+    "status": "included",
+    "size": "L",
+    "filename": "020_The_Power_of_Positive_Thinking.jpg",
+    "width": 500,
+    "height": 499,
+    "cover_id": 14570194
+  },
+  {
+    "index": 21,
+    "title": "The Mountain Is You",
+    "status": "included",
+    "size": "L",
+    "filename": "021_The_Mountain_Is_You.jpg",
+    "width": 333,
+    "height": 500,
+    "cover_id": 13838236
+  },
+  {
+    "index": 22,
+    "title": "Grit",
+    "status": "included",
+    "size": "L",
+    "filename": "022_Grit.jpg",
+    "width": 331,
+    "height": 500,
+    "cover_id": 7438753
+  },
+  {
+    "index": 23,
+    "title": "Can’t Hurt Me",
+    "status": "included",
+    "size": "L",
+    "filename": "023_Can_t_Hurt_Me.jpg",
+    "width": 324,
+    "height": 500,
+    "cover_id": 8305903
+  },
+  {
+    "index": 24,
+    "title": "The Compound Effect",
+    "status": "included",
+    "size": "L",
+    "filename": "024_The_Compound_Effect.jpg",
+    "width": 357,
+    "height": 500,
+    "cover_id": 7115046
+  },
+  {
+    "index": 25,
+    "title": "The Slight Edge",
+    "status": "omitted"
+  },
+  {
+    "index": 26,
+    "title": "The War of Art",
+    "status": "included",
+    "size": "L",
+    "filename": "026_The_War_of_Art.jpg",
+    "width": 333,
+    "height": 500,
+    "cover_id": 288439
+  },
+  {
+    "index": 27,
+    "title": "The Dip",
+    "status": "included",
+    "size": "L",
+    "filename": "027_The_Dip.jpg",
+    "width": 353,
+    "height": 500,
+    "cover_id": 1977228
+  },
+  {
+    "index": 28,
+    "title": "Mastery",
+    "status": "omitted"
+  },
+  {
+    "index": 29,
+    "title": "The Obstacle Is the Way",
+    "status": "included",
+    "size": "L",
+    "filename": "029_The_Obstacle_Is_the_Way.jpg",
+    "width": 355,
+    "height": 500,
+    "cover_id": 14428233
+  },
+  {
+    "index": 30,
+    "title": "Ego Is the Enemy",
+    "status": "included",
+    "size": "L",
+    "filename": "030_Ego_Is_the_Enemy.jpg",
+    "width": 367,
+    "height": 500,
+    "cover_id": 12447129
+  },
+  {
+    "index": 31,
+    "title": "How to Win Friends and Influence People",
+    "status": "included",
+    "size": "L",
+    "filename": "031_How_to_Win_Friends_and_Influence_People.jpg",
+    "width": 328,
+    "height": 500,
+    "cover_id": 13314878
+  },
+  {
+    "index": 32,
+    "title": "Emotional Intelligence",
+    "status": "included",
+    "size": "L",
+    "filename": "032_Emotional_Intelligence.jpg",
+    "width": 374,
+    "height": 475,
+    "cover_id": 1359485
+  },
+  {
+    "index": 33,
+    "title": "Thinking, Fast and Slow",
+    "status": "included",
+    "size": "L",
+    "filename": "033_Thinking_Fast_and_Slow.jpg",
+    "width": 386,
+    "height": 500,
+    "cover_id": 13290711
+  },
+  {
+    "index": 34,
+    "title": "Influence: The Psychology of Persuasion",
+    "status": "included",
+    "size": "L",
+    "filename": "034_Influence_The_Psychology_of_Persuasion.jpg",
+    "width": 333,
+    "height": 500,
+    "cover_id": 13231578
+  },
+  {
+    "index": 35,
+    "title": "The Courage to Be Disliked",
+    "status": "included",
+    "size": "L",
+    "filename": "035_The_Courage_to_Be_Disliked.jpg",
+    "width": 326,
+    "height": 500,
+    "cover_id": 15179268
+  },
+  {
+    "index": 36,
+    "title": "Nonviolent Communication",
+    "status": "included",
+    "size": "L",
+    "filename": "036_Nonviolent_Communication.jpg",
+    "width": 320,
+    "height": 475,
+    "cover_id": 940686
+  },
+  {
+    "index": 37,
+    "title": "Attached",
+    "status": "included",
+    "size": "L",
+    "filename": "037_Attached.jpg",
+    "width": 333,
+    "height": 500,
+    "cover_id": 8620497
+  },
+  {
+    "index": 38,
+    "title": "The Gifts of Imperfection",
+    "status": "included",
+    "size": "L",
+    "filename": "038_The_Gifts_of_Imperfection.jpg",
+    "width": 500,
+    "height": 500,
+    "cover_id": 7237826
+  },
+  {
+    "index": 39,
+    "title": "Daring Greatly",
+    "status": "included",
+    "size": "L",
+    "filename": "039_Daring_Greatly.jpg",
+    "width": 332,
+    "height": 499,
+    "cover_id": 7367250
+  },
+  {
+    "index": 40,
+    "title": "Games People Play",
+    "status": "omitted"
+  },
+  {
+    "index": 41,
+    "title": "Crucial Conversations",
+    "status": "included",
+    "size": "L",
+    "filename": "041_Crucial_Conversations.jpg",
+    "width": 367,
+    "height": 475,
+    "cover_id": 1711809
+  },
+  {
+    "index": 42,
+    "title": "The Definitive Book of Body Language",
+    "status": "omitted"
+  },
+  {
+    "index": 43,
+    "title": "Surrounded by Idiots",
+    "status": "included",
+    "size": "L",
+    "filename": "043_Surrounded_by_Idiots.jpg",
+    "width": 329,
+    "height": 500,
+    "cover_id": 10105591
+  },
+  {
+    "index": 44,
+    "title": "Maybe You Should Talk to Someone",
+    "status": "included",
+    "size": "L",
+    "filename": "044_Maybe_You_Should_Talk_to_Someone.jpg",
+    "width": 332,
+    "height": 500,
+    "cover_id": 8596019
+  },
+  {
+    "index": 45,
+    "title": "The Laws of Human Nature",
+    "status": "included",
+    "size": "L",
+    "filename": "045_The_Laws_of_Human_Nature.jpg",
+    "width": 331,
+    "height": 500,
+    "cover_id": 10170095
+  },
+  {
+    "index": 46,
+    "title": "Rich Dad Poor Dad",
+    "status": "included",
+    "size": "L",
+    "filename": "046_Rich_Dad_Poor_Dad.jpg",
+    "width": 333,
+    "height": 500,
+    "cover_id": 8315603
+  },
+  {
+    "index": 47,
+    "title": "The Psychology of Money",
+    "status": "included",
+    "size": "L",
+    "filename": "047_The_Psychology_of_Money.jpg",
+    "width": 328,
+    "height": 500,
+    "cover_id": 6694177
+  },
+  {
+    "index": 48,
+    "title": "The Richest Man in Babylon",
+    "status": "included",
+    "size": "L",
+    "filename": "048_The_Richest_Man_in_Babylon.jpg",
+    "width": 333,
+    "height": 500,
+    "cover_id": 10491331
+  },
+  {
+    "index": 49,
+    "title": "The Millionaire Next Door",
+    "status": "included",
+    "size": "L",
+    "filename": "049_The_Millionaire_Next_Door.jpg",
+    "width": 326,
+    "height": 500,
+    "cover_id": 797467
+  },
+  {
+    "index": 50,
+    "title": "I Will Teach You to Be Rich",
+    "status": "included",
+    "size": "L",
+    "filename": "050_I_Will_Teach_You_to_Be_Rich.jpg",
+    "width": 333,
+    "height": 500,
+    "cover_id": 6305971
+  },
+  {
+    "index": 51,
+    "title": "Your Money or Your Life",
+    "status": "included",
+    "size": "L",
+    "filename": "051_Your_Money_or_Your_Life.jpg",
+    "width": 321,
+    "height": 500,
+    "cover_id": 6975229
+  },
+  {
+    "index": 52,
+    "title": "The Total Money Makeover",
+    "status": "included",
+    "size": "L",
+    "filename": "052_The_Total_Money_Makeover.jpg",
+    "width": 396,
+    "height": 500,
+    "cover_id": 6873839
+  },
+  {
+    "index": 53,
+    "title": "The Simple Path to Wealth",
+    "status": "included",
+    "size": "L",
+    "filename": "053_The_Simple_Path_to_Wealth.jpg",
+    "width": 308,
+    "height": 475,
+    "cover_id": 10448941
+  },
+  {
+    "index": 54,
+    "title": "The Intelligent Investor",
+    "status": "included",
+    "size": "L",
+    "filename": "054_The_Intelligent_Investor.jpg",
+    "width": 457,
+    "height": 500,
+    "cover_id": 36434
+  },
+  {
+    "index": 55,
+    "title": "The Almanack of Naval Ravikant",
+    "status": "included",
+    "size": "L",
+    "filename": "055_The_Almanack_of_Naval_Ravikant.jpg",
+    "width": 324,
+    "height": 500,
+    "cover_id": 10449931
+  },
+  {
+    "index": 56,
+    "title": "Unshakeable",
+    "status": "included",
+    "size": "L",
+    "filename": "056_Unshakeable.jpg",
+    "width": 333,
+    "height": 500,
+    "cover_id": 8814861
+  },
+  {
+    "index": 57,
+    "title": "The Automatic Millionaire",
+    "status": "included",
+    "size": "L",
+    "filename": "057_The_Automatic_Millionaire.jpg",
+    "width": 322,
+    "height": 500,
+    "cover_id": 528682
+  },
+  {
+    "index": 58,
+    "title": "The Barefoot Investor",
+    "status": "included",
+    "size": "L",
+    "filename": "058_The_Barefoot_Investor.jpg",
+    "width": 333,
+    "height": 500,
+    "cover_id": 884884
+  },
+  {
+    "index": 59,
+    "title": "Die with Zero",
+    "status": "included",
+    "size": "L",
+    "filename": "059_Die_with_Zero.jpg",
+    "width": 331,
+    "height": 500,
+    "cover_id": 10433791
+  },
+  {
+    "index": 60,
+    "title": "The Millionaire Fastlane",
+    "status": "included",
+    "size": "L",
+    "filename": "060_The_Millionaire_Fastlane.jpg",
+    "width": 333,
+    "height": 499,
+    "cover_id": 7892520
+  },
+  {
+    "index": 61,
+    "title": "Start with Why",
+    "status": "included",
+    "size": "L",
+    "filename": "061_Start_with_Why.jpg",
+    "width": 375,
+    "height": 500,
+    "cover_id": 6395237
+  },
+  {
+    "index": 62,
+    "title": "Good to Great",
+    "status": "included",
+    "size": "L",
+    "filename": "062_Good_to_Great.jpg",
+    "width": 329,
+    "height": 499,
+    "cover_id": 7431270
+  },
+  {
+    "index": 63,
+    "title": "Zero to One",
+    "status": "included",
+    "size": "L",
+    "filename": "063_Zero_to_One.jpg",
+    "width": 432,
+    "height": 500,
+    "cover_id": 9002334
+  },
+  {
+    "index": 64,
+    "title": "The Lean Startup",
+    "status": "included",
+    "size": "L",
+    "filename": "064_The_Lean_Startup.jpg",
+    "width": 344,
+    "height": 500,
+    "cover_id": 7104760
+  },
+  {
+    "index": 65,
+    "title": "Rework",
+    "status": "omitted"
+  },
+  {
+    "index": 66,
+    "title": "The E-Myth Revisited",
+    "status": "included",
+    "size": "L",
+    "filename": "066_The_E_Myth_Revisited.jpg",
+    "width": 328,
+    "height": 500,
+    "cover_id": 684209
+  },
+  {
+    "index": 67,
+    "title": "Think Again",
+    "status": "included",
+    "size": "L",
+    "filename": "067_Think_Again.jpg",
+    "width": 331,
+    "height": 500,
+    "cover_id": 10470266
+  },
+  {
+    "index": 68,
+    "title": "Dare to Lead",
+    "status": "included",
+    "size": "L",
+    "filename": "068_Dare_to_Lead.jpg",
+    "width": 331,
+    "height": 500,
+    "cover_id": 10304768
+  },
+  {
+    "index": 69,
+    "title": "Extreme Ownership",
+    "status": "included",
+    "size": "L",
+    "filename": "069_Extreme_Ownership.jpg",
+    "width": 317,
+    "height": 500,
+    "cover_id": 12835042
+  },
+  {
+    "index": 70,
+    "title": "Principles",
+    "status": "omitted"
+  },
+  {
+    "index": 71,
+    "title": "The Hard Thing About Hard Things",
+    "status": "omitted"
+  },
+  {
+    "index": 72,
+    "title": "Never Split the Difference",
+    "status": "included",
+    "size": "L",
+    "filename": "072_Never_Split_the_Difference.jpg",
+    "width": 330,
+    "height": 500,
+    "cover_id": 8365942
+  },
+  {
+    "index": 73,
+    "title": "The 48 Laws of Power",
+    "status": "included",
+    "size": "L",
+    "filename": "073_The_48_Laws_of_Power.jpg",
+    "width": 375,
+    "height": 500,
+    "cover_id": 6424160
+  },
+  {
+    "index": 74,
+    "title": "Blue Ocean Strategy",
+    "status": "omitted"
+  },
+  {
+    "index": 75,
+    "title": "Shoe Dog",
+    "status": "included",
+    "size": "L",
+    "filename": "075_Shoe_Dog.jpg",
+    "width": 331,
+    "height": 500,
+    "cover_id": 8858487
+  },
+  {
+    "index": 76,
+    "title": "Man's Search for Meaning",
+    "status": "included",
+    "size": "L",
+    "filename": "076_Man_s_Search_for_Meaning.jpg",
+    "width": 333,
+    "height": 500,
+    "cover_id": 11203708
+  },
+  {
+    "index": 77,
+    "title": "Meditations",
+    "status": "included",
+    "size": "L",
+    "filename": "077_Meditations.jpg",
+    "width": 304,
+    "height": 500,
+    "cover_id": 211529
+  },
+  {
+    "index": 78,
+    "title": "The Daily Stoic",
+    "status": "included",
+    "size": "L",
+    "filename": "078_The_Daily_Stoic.jpg",
+    "width": 321,
+    "height": 500,
+    "cover_id": 13098570
+  },
+  {
+    "index": 79,
+    "title": "The Four Agreements",
+    "status": "included",
+    "size": "L",
+    "filename": "079_The_Four_Agreements.jpg",
+    "width": 345,
+    "height": 500,
+    "cover_id": 924521
+  },
+  {
+    "index": 80,
+    "title": "The Art of Happiness",
+    "status": "included",
+    "size": "L",
+    "filename": "080_The_Art_of_Happiness.jpg",
+    "width": 301,
+    "height": 475,
+    "cover_id": 6671211
+  },
+  {
+    "index": 81,
+    "title": "The Untethered Soul",
+    "status": "included",
+    "size": "L",
+    "filename": "081_The_Untethered_Soul.jpg",
+    "width": 378,
+    "height": 500,
+    "cover_id": 10630553
+  },
+  {
+    "index": 82,
+    "title": "A New Earth",
+    "status": "included",
+    "size": "L",
+    "filename": "082_A_New_Earth.jpg",
+    "width": 337,
+    "height": 500,
+    "cover_id": 10858608
+  },
+  {
+    "index": 83,
+    "title": "The Power of Now",
+    "status": "included",
+    "size": "L",
+    "filename": "083_The_Power_of_Now.jpg",
+    "width": 361,
+    "height": 500,
+    "cover_id": 551262
+  },
+  {
+    "index": 84,
+    "title": "Tuesdays with Morrie",
+    "status": "included",
+    "size": "L",
+    "filename": "084_Tuesdays_with_Morrie.jpg",
+    "width": 354,
+    "height": 500,
+    "cover_id": 12560417
+  },
+  {
+    "index": 85,
+    "title": "Ikigai",
+    "status": "included",
+    "size": "L",
+    "filename": "085_Ikigai.jpg",
+    "width": 353,
+    "height": 500,
+    "cover_id": 11300391
+  },
+  {
+    "index": 86,
+    "title": "The Charisma Myth",
+    "status": "included",
+    "size": "L",
+    "filename": "086_The_Charisma_Myth.jpg",
+    "width": 326,
+    "height": 500,
+    "cover_id": 13882953
+  },
+  {
+    "index": 87,
+    "title": "Presence",
+    "status": "included",
+    "size": "L",
+    "filename": "087_Presence.jpg",
+    "width": 434,
+    "height": 500,
+    "cover_id": 8831349
+  },
+  {
+    "index": 88,
+    "title": "Quiet",
+    "status": "included",
+    "size": "L",
+    "filename": "088_Quiet.jpg",
+    "width": 332,
+    "height": 500,
+    "cover_id": 7079753
+  },
+  {
+    "index": 89,
+    "title": "How to Talk to Anyone",
+    "status": "included",
+    "size": "L",
+    "filename": "089_How_to_Talk_to_Anyone.jpg",
+    "width": 317,
+    "height": 475,
+    "cover_id": 58950
+  },
+  {
+    "index": 90,
+    "title": "Captivate",
+    "status": "included",
+    "size": "L",
+    "filename": "090_Captivate.jpg",
+    "width": 328,
+    "height": 499,
+    "cover_id": 9286034
+  },
+  {
+    "index": 91,
+    "title": "Limitless",
+    "status": "included",
+    "size": "L",
+    "filename": "091_Limitless.jpg",
+    "width": 333,
+    "height": 500,
+    "cover_id": 9360116
+  },
+  {
+    "index": 92,
+    "title": "A Mind for Numbers",
+    "status": "included",
+    "size": "L",
+    "filename": "092_A_Mind_for_Numbers.jpg",
+    "width": 333,
+    "height": 499,
+    "cover_id": 8352403
+  },
+  {
+    "index": 93,
+    "title": "Peak",
+    "status": "included",
+    "size": "L",
+    "filename": "093_Peak.jpg",
+    "width": 333,
+    "height": 500,
+    "cover_id": 1120257
+  },
+  {
+    "index": 94,
+    "title": "Ultralearning",
+    "status": "included",
+    "size": "L",
+    "filename": "094_Ultralearning.jpg",
+    "width": 319,
+    "height": 500,
+    "cover_id": 10156205
+  },
+  {
+    "index": 95,
+    "title": "Show Your Work!",
+    "status": "omitted"
+  },
+  {
+    "index": 96,
+    "title": "The Happiness Project",
+    "status": "included",
+    "size": "L",
+    "filename": "096_The_Happiness_Project.jpg",
+    "width": 328,
+    "height": 500,
+    "cover_id": 6297223
+  },
+  {
+    "index": 97,
+    "title": "Stumbling on Happiness",
+    "status": "included",
+    "size": "L",
+    "filename": "097_Stumbling_on_Happiness.jpg",
+    "width": 319,
+    "height": 500,
+    "cover_id": 6803663
+  },
+  {
+    "index": 98,
+    "title": "Why We Sleep",
+    "status": "included",
+    "size": "L",
+    "filename": "098_Why_We_Sleep.jpg",
+    "width": 328,
+    "height": 500,
+    "cover_id": 8814155
+  },
+  {
+    "index": 99,
+    "title": "When Breath Becomes Air",
+    "status": "included",
+    "size": "L",
+    "filename": "099_When_Breath_Becomes_Air.jpg",
+    "width": 331,
+    "height": 500,
+    "cover_id": 11463139
+  },
+  {
+    "index": 100,
+    "title": "The Book of Joy",
+    "status": "included",
+    "size": "L",
+    "filename": "100_The_Book_of_Joy.jpg",
+    "width": 324,
+    "height": 500,
+    "cover_id": 13046820
+  }
+]
