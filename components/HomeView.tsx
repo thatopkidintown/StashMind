@@ -147,13 +147,13 @@ export function HomeView({
             <p className="mt-0.5 text-xs text-zinc-500">
               {userName} · Lvl {levelInfo.level} {levelInfo.title}
             </p>
-            <div className="mt-2.5 flex items-center gap-2">
-              <span className="text-[11px] font-medium text-zinc-500">
+            <div className="mt-2.5 flex flex-wrap items-center justify-end gap-2">
+              <span className="whitespace-nowrap text-[11px] font-medium text-zinc-500">
                 Today: {progress.dailyXpEarned}/{progress.dailyGoalXp} XP
               </span>
-              <div className="inline-flex items-center gap-1 rounded-full bg-zinc-900 px-3 py-1 text-xs font-bold text-white">
-                <Sparkles className="h-3.5 w-3.5 text-amber-400" />
-                {progress.xp} XP
+              <div className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-zinc-900 px-3.5 py-1 text-xs font-bold text-white">
+                <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+                <span>{progress.xp} XP</span>
               </div>
             </div>
           </div>
@@ -233,18 +233,39 @@ export function HomeView({
           </div>
         </div>
 
-        <div className="mt-3.5 grid grid-cols-14 gap-1.5">
-          {heatmap.map((week, wIdx) => (
-            <div key={wIdx} className="flex flex-col gap-1.5">
-              {week.map((level, dIdx) => (
-                <div
-                  key={`${wIdx}-${dIdx}`}
-                  title={`Activity level ${level}`}
-                  className={`aspect-square w-full rounded-[4px] ${HEATMAP_COLORS[level]}`}
-                />
-              ))}
-            </div>
-          ))}
+        <div className="mt-3.5 flex gap-1.5">
+          <div className="flex flex-col justify-between py-0.5 text-[9px] font-semibold text-[#A49FB2]">
+            {["S", "M", "T", "W", "T", "F", "S"].map((day, idx) => (
+              <span key={idx} className="leading-none">
+                {day}
+              </span>
+            ))}
+          </div>
+          <div className="grid flex-1 grid-cols-14 gap-1.5">
+            {heatmap.map((week, wIdx) => (
+              <div key={wIdx} className="flex flex-col gap-1.5">
+                {week.map((level, dIdx) => {
+                  const totalDays = heatmap.length * 7;
+                  const cellIndex = wIdx * 7 + dIdx;
+                  const daysAgo = totalDays - 1 - cellIndex;
+                  const cellDate = new Date();
+                  cellDate.setDate(cellDate.getDate() - daysAgo);
+                  const dateLabel = cellDate.toLocaleDateString("en-US", {
+                    weekday: "short",
+                    month: "short",
+                    day: "numeric",
+                  });
+                  return (
+                    <div
+                      key={`${wIdx}-${dIdx}`}
+                      title={`${dateLabel} · Activity level ${level}`}
+                      className={`aspect-square w-full rounded-[4px] ${HEATMAP_COLORS[level]}`}
+                    />
+                  );
+                })}
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 

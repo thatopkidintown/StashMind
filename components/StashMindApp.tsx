@@ -11,6 +11,7 @@ import { BookDetailSheet, type BookComment } from "./BookDetailSheet";
 import { FlashcardReader } from "./FlashcardReader";
 import { CreatePostModal, type TimelinePost } from "./CreatePostModal";
 import { UnlockScreen } from "./UnlockScreen";
+import { AuthGate } from "./AuthGate";
 import {
   ReelUploadModal,
   type UserBadgeItem,
@@ -44,6 +45,7 @@ export function StashMindApp({
   initialProgress,
 }: StashMindAppProps) {
   const [isUnlocked, setIsUnlocked] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   const [reels, setReels] = useState<VideoReelItem[]>([]);
   const [badges, setBadges] = useState<UserBadgeItem[]>([]);
@@ -369,6 +371,14 @@ export function StashMindApp({
           <UnlockScreen
             userName={userName}
             onUnlock={() => setIsUnlocked(true)}
+          />
+        )}
+        {isUnlocked && !isAuthenticated && (
+          <AuthGate
+            onAuthenticated={(name) => {
+              setUserName(name);
+              setIsAuthenticated(true);
+            }}
           />
         )}
       </AnimatePresence>
