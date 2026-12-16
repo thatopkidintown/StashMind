@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { playLessonPass, playQuizCorrect, playQuizWrong } from "@/lib/sounds";
 import {
   ArrowRight,
@@ -43,6 +43,7 @@ export function CheckpointQuiz({
 }: CheckpointQuizProps) {
   const questions: QuizQuestionData[] = discussion.quizQuestions;
   const [questionIdx, setQuestionIdx] = useState(0);
+  const [showQuizIntro, setShowQuizIntro] = useState(true);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [matchSelectedLeft, setMatchSelectedLeft] = useState<number | null>(null);
   const [matchedPairs, setMatchedPairs] = useState<number[]>([]);
@@ -55,6 +56,21 @@ export function CheckpointQuiz({
     xpAwarded: number;
     bookCompletedBonus: number;
   } | null>(null);
+
+  useEffect(() => {
+    const audio = new Audio("/sounds/quiz-time.mp3");
+    audio.play().catch(() => {});
+    const timer = window.setTimeout(() => {
+      audio.pause();
+      audio.currentTime = 0;
+      setShowQuizIntro(false);
+    }, 2000);
+    return () => {
+      window.clearTimeout(timer);
+      audio.pause();
+      audio.currentTime = 0;
+    };
+  }, []);
 
   const currentQuestion = questions[questionIdx];
   const hasAnswered = selectedOption !== null;
@@ -117,57 +133,41 @@ export function CheckpointQuiz({
         animate={{ opacity: 1, scale: 1 }}
         className="glass-surface-elevated mx-auto w-full max-w-lg rounded-[28px] p-6 text-center sm:p-8"
       >
-        <div
-          className={`mx-auto flex h-16 w-16 items-center justify-center rounded-2xl ${
-            passed
-              ? "bg-emerald-400/20 text-emerald-300"
-              : "bg-red-400/20 text-red-300"
-          }`}
-        >
-          {passed ? (
-            result.bookCompletedBonus > 0 ? (
-              <Trophy className="h-8 w-8 text-amber-300" />
-            ) : (
-              <Award className="h-8 w-8" />
-            )
-          ) : (
-            <XCircle className="h-8 w-8" />
-          )}
+        <div className="mx-auto flex h-28 w-28 items-center justify-center">
+          <img
+            src={passed ? "/mascot/worm-celebrate.png" : "/mascot/worm-sad.png"}
+            alt={passed ? "Celebrating Worm" : "Sad Worm"}
+            className="h-full w-full object-contain"
+          />
         </div>
 
-        <p className="mt-4 text-xs font-bold uppercase tracking-wider text-[#A49FB2]">
-          Checkpoint Quiz Result
-        </p>
-        <h2 className="font-editorial mt-1 text-2xl font-bold text-white sm:text-3xl">
+        <h2 className="font-editorial mt-4 text-2xl font-bold text-amber-300 sm:text-3xl">
           {passed
             ? result.bookCompletedBonus > 0
-              ? "Book Completed!"
-              : "Discussion Mastered!"
+              ? "Lesson Complete!"
+              : "Lesson Complete!"
             : "Almost There — Review & Retry"}
         </h2>
 
-        <div className="mt-4 inline-flex items-center gap-3 rounded-full border border-white/15 bg-white/10 px-5 py-2">
-          <span className="text-2xl font-extrabold text-white">
-            {correctCount}/{questions.length}
-          </span>
-          <span className="text-xs font-semibold text-[#D0CBE0]">
-            ({scorePercent}% · {Math.round(QUIZ_PASS_THRESHOLD * 100)}% needed)
-          </span>
-        </div>
-
-        {passed && result.xpAwarded > 0 && (
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/20 px-3.5 py-1 text-xs font-bold text-amber-300">
-              <Sparkles className="h-3.5 w-3.5" />+{result.xpAwarded} XP Earned
-            </span>
-            {result.bookCompletedBonus > 0 && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/20 px-3.5 py-1 text-xs font-bold text-emerald-300">
-                <Trophy className="h-3.5 w-3.5" />+
-                {result.bookCompletedBonus} XP Book Bonus!
-              </span>
-            )}
+        <div className="mt-5 grid grid-cols-2 gap-3">
+          <div className="rounded-2xl border-2 border-amber-400/70 bg-amber-400/10 p-3">
+            <p className="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">
+              Total XP
+            </p>
+            <p className="mt-1 flex items-center justify-center gap-1 text-xl font-extrabold text-amber-200">
+              <Sparkles className="h-4 w-4 text-amber-400" />
+              {passed ? result.xpAwarded + result.bookCompletedBonus : 0}
+            </p>
           </div>
-        )}
+          <div className="rounded-2xl border-2 border-emerald-400/70 bg-emerald-400/10 p-3">
+            <p className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">
+              Score
+            </p>
+            <p className="mt-1 text-xl font-extrabold text-emerald-200">
+              {scorePercent}%
+            </p>
+          </div>
+        </div>
 
         <p className="mt-4 text-sm leading-relaxed text-[#A49FB2]">
           {passed
@@ -224,6 +224,34 @@ export function CheckpointQuiz({
 
   if (!currentQuestion) return null;
 
+  if (showQuizIntro) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95, rotate: -3 }}
+        animate={{ opacity: 1, scale: 1, rotate: [-3, 3, -3] }}
+        exit={{ opacity: 0, scale: 1.04 }}
+        transition={{
+          duration: 0.3,
+          rotate: {
+            duration: 1,
+            repeat: Infinity,
+            ease: (t: number) => (t < 0.5 ? 0 : 1),
+          },
+        }}
+        className="glass-surface-elevated mx-auto my-6 flex w-[calc(100%-2.5rem)] max-w-md flex-col items-center justify-center rounded-[28px] p-8 text-center sm:p-12"
+      >
+        <img
+          src="/mascot/worm-quiz-time.png"
+          alt="Quiz Time Worm"
+          className="h-40 w-40 object-contain drop-shadow-lg"
+        />
+        <h2 className="font-editorial mt-4 text-4xl font-extrabold tracking-tight text-amber-300 sm:text-5xl">
+          Quiz Time !
+        </h2>
+      </motion.div>
+    );
+  }
+
   return (
     <motion.div
       key={currentQuestion.id}
@@ -231,6 +259,14 @@ export function CheckpointQuiz({
       animate={{ opacity: 1, y: 0 }}
       className="glass-surface-elevated mx-auto w-full max-w-lg rounded-[28px] p-5 sm:p-7"
     >
+      <div className="mb-4 h-2.5 w-full overflow-hidden rounded-full bg-white/10">
+        <div
+          className="h-full rounded-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-300"
+          style={{
+            width: `${Math.round(((questionIdx + 1) / questions.length) * 100)}%`,
+          }}
+        />
+      </div>
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
           Checkpoint Quiz ·{" "}
@@ -248,9 +284,24 @@ export function CheckpointQuiz({
         </span>
       </div>
 
-      <h2 className="font-editorial mt-4 text-xl font-bold leading-snug text-white sm:text-2xl">
-        {currentQuestion.prompt}
-      </h2>
+      <div className="mt-4 flex items-center gap-3">
+        <img
+          src={
+            [
+              "/mascot/worm-reading.png",
+              "/mascot/worm-happy.png",
+              "/mascot/worm-idea.png",
+            ][questionIdx % 3]
+          }
+          alt="StashMind Worm"
+          className="h-16 w-16 shrink-0 object-contain"
+        />
+        <div className="flex-1 rounded-2xl border border-white/15 bg-[#191423] px-4 py-3 shadow-md">
+          <h2 className="font-editorial text-base font-bold leading-snug text-white sm:text-lg">
+            {currentQuestion.prompt}
+          </h2>
+        </div>
+      </div>
 
       {currentQuestion.type === "match" ? (
         (() => {
@@ -445,6 +496,30 @@ export function CheckpointQuiz({
       )}
 
       <div className="mt-5">
+        {hasAnswered && (
+          <div className="mb-3 flex items-center gap-2.5">
+            <img
+              src={isCorrect ? "/mascot/worm-happy.png" : "/mascot/worm-sad.png"}
+              alt={isCorrect ? "Happy Worm" : "Sad Worm"}
+              className="h-16 w-16 shrink-0 object-contain"
+            />
+            <div className="relative rounded-2xl border border-white/15 bg-[#191423] px-3.5 py-2 text-xs font-semibold text-white shadow-md">
+              {isCorrect
+                ? [
+                    "Cool! You nailed it!",
+                    "Bookworm mode activated!",
+                    "Spot on! Keep rolling!",
+                    "Big brain energy!",
+                  ][questionIdx % 4]
+                : [
+                    "Ouch, you'll get the next one!",
+                    "Keep going, don't give up!",
+                    "Tricky one — read the clue!",
+                    "Shake it off and keep learning!",
+                  ][questionIdx % 4]}
+            </div>
+          </div>
+        )}
         <button
           type="button"
           disabled={!hasAnswered || submitting}

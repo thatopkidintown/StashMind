@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { playCardSwipe } from "@/lib/sounds";
 import {
   Bookmark,
@@ -50,9 +50,24 @@ export function FlashcardReader({
   const [cardIndex, setCardIndex] = useState(0);
   const [direction, setDirection] = useState<1 | -1>(1);
   const [mode, setMode] = useState<"cards" | "quiz">("cards");
+  const [isFlipped, setIsFlipped] = useState(false);
   const reportedRef = useRef<Set<string>>(new Set());
 
-  const cards = discussion.cards;
+  const baseCards = discussion.cards;
+  const flashcardExtras = baseCards.slice(0, Math.max(2, Math.min(3, baseCards.length))).map((c, idx) => ({
+    ...c,
+    id: `${c.id}-flash-${idx}`,
+    isFlashcard: true,
+  }));
+  const cards = useMemo(() => {
+    const mixed: Array<(typeof baseCards)[number] & { isFlashcard?: boolean }> = [];
+    const maxLen = Math.max(baseCards.length, flashcardExtras.length);
+    for (let i = 0; i < maxLen; i++) {
+      if (baseCards[i]) mixed.push(baseCards[i]);
+      if (flashcardExtras[i]) mixed.push(flashcardExtras[i]);
+    }
+    return mixed;
+  }, [baseCards, flashcardExtras]);
   const currentCard = cards[cardIndex];
   const isLastCard = cardIndex === cards.length - 1;
   const isStashed = currentCard
@@ -248,6 +263,61 @@ export function FlashcardReader({
               className="fixed inset-y-24 right-0 z-10 w-10 cursor-pointer sm:w-16 md:w-28"
             />
 
+            {currentCard && currentCard.isFlashcard ? (
+              <div className="w-full">
+                <div className="-mb-4 flex justify-center relative z-10 pointer-events-none">
+                  <img
+                    src="/mascot/worm-happy.png"
+                    alt="Happy Worm"
+                    className="h-16 w-16 object-contain drop-shadow-md"
+                  />
+                </div>
+                <div
+                  className="w-full"
+                  style={{ perspective: "1000px" }}
+                  onPointerDown={() => setIsFlipped(true)}
+                  onPointerUp={() => setIsFlipped(false)}
+                  onPointerLeave={() => setIsFlipped(false)}
+                  onPointerCancel={() => setIsFlipped(false)}
+                >
+                <motion.div
+                  animate={{ rotateY: isFlipped ? 180 : 0 }}
+                  transition={{ type: "spring", stiffness: 260, damping: 24 }}
+                  style={{ transformStyle: "preserve-3d" }}
+                  className="relative min-h-[280px] w-full cursor-pointer select-none"
+                >
+                  {/* Front Face */}
+                  <div
+                    style={{ backfaceVisibility: "hidden" }}
+                    className="glass-surface-elevated absolute inset-0 flex flex-col items-center justify-center rounded-[28px] p-6 text-center sm:p-8"
+                  >
+                    <span className="rounded-full bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#A49FB2]">
+                      Flashcard {cardIndex + 1} of {cards.length} · Hold to Flip
+                    </span>
+                    <p className="font-editorial mt-5 text-2xl font-bold leading-snug text-white sm:text-3xl">
+                      {currentCard.headline}
+                    </p>
+                  </div>
+
+                  {/* Back Face */}
+                  <div
+                    style={{
+                      backfaceVisibility: "hidden",
+                      transform: "rotateY(180deg)",
+                    }}
+                    className="glass-surface-elevated absolute inset-0 flex flex-col items-center justify-center rounded-[28px] border border-amber-400/50 bg-amber-400/10 p-6 text-center sm:p-8"
+                  >
+                    <span className="rounded-full bg-amber-400/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                      One-Line Response
+                    </span>
+                    <p className="font-editorial mt-5 text-xl font-bold leading-snug text-amber-100 sm:text-2xl">
+                      {currentCard.takeaway}
+                    </p>
+                  </div>
+                </motion.div>
+                </div>
+              </div>
+            ) : (
             <div className="relative w-full">
               <AnimatePresence mode="wait" custom={direction}>
                 {currentCard && (
@@ -316,9 +386,24 @@ export function FlashcardReader({
                         </button>
                       </div>
 
-                      <h2 className="font-editorial mt-5 text-2xl font-bold leading-[1.18] tracking-tight text-white sm:text-3xl">
-                        {currentCard.headline}
-                      </h2>
+                      <div className="mt-4 flex items-center gap-3">
+                        <img
+                          src={
+                            [
+                              "/mascot/worm-reading.png",
+                              "/mascot/worm-happy.png",
+                              "/mascot/worm-idea.png",
+                            ][cardIndex % 3]
+                          }
+                          alt="StashMind Worm"
+                          className="h-16 w-16 shrink-0 object-contain"
+                        />
+                        <div className="flex-1 rounded-2xl border border-white/15 bg-[#191423] px-4 py-3 shadow-md">
+                          <h2 className="font-editorial text-xl font-bold leading-[1.2] tracking-tight text-white sm:text-2xl">
+                            {currentCard.headline}
+                          </h2>
+                        </div>
+                      </div>
 
                       <div className="mt-4 rounded-2xl border border-violet-400/25 bg-violet-500/10 p-4">
                         <div className="flex items-start gap-2.5">
@@ -357,6 +442,7 @@ export function FlashcardReader({
                 )}
               </AnimatePresence>
             </div>
+            )}
 
             <div className="relative z-20 mt-4 flex w-full items-center justify-between gap-3">
               <button
