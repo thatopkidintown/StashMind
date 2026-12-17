@@ -1,4 +1,5 @@
 import { prisma } from "./prisma";
+import { getCurrentUserId } from "./current-user";
 import { SEED_BOOKS } from "./seed-data";
 import {
   getTodayDateKey,
@@ -172,12 +173,12 @@ export async function ensureSeeded(): Promise<boolean> {
       }
     }
     const existingUser = await prisma.userState.findUnique({
-      where: { id: "default-reader" },
+      where: { id: (await getCurrentUserId()) },
     });
     if (!existingUser) {
       await prisma.userState.create({
         data: {
-          id: "default-reader",
+          id: (await getCurrentUserId()),
           xp: 0,
           streak: 1,
           dailyGoalXp: 100,
@@ -359,7 +360,7 @@ export async function getUserProgress(): Promise<UserProgressState> {
 
   try {
     const row = await prisma.userState.findUnique({
-      where: { id: "default-reader" },
+      where: { id: (await getCurrentUserId()) },
     });
     if (!row) {
       return memoryStore.user;
@@ -394,7 +395,7 @@ async function persistUserProgress(
 
   try {
     await prisma.userState.upsert({
-      where: { id: "default-reader" },
+      where: { id: (await getCurrentUserId()) },
       update: {
         xp: state.xp,
         streak: state.streak,
@@ -407,7 +408,7 @@ async function persistUserProgress(
         stashedCardIdsJson: JSON.stringify(state.stashedCardIds),
       },
       create: {
-        id: "default-reader",
+        id: (await getCurrentUserId()),
         xp: state.xp,
         streak: state.streak,
         dailyGoalXp: state.dailyGoalXp,

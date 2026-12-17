@@ -8,9 +8,12 @@ import {
   Camera,
   Check,
   Coins,
+  LogOut,
+  Mail,
   MessageSquare,
   Pencil,
   Repeat2,
+  Settings,
   ShoppingBag,
   Trophy,
 } from "lucide-react";
@@ -37,6 +40,7 @@ interface ProfileViewProps {
   badges?: UserBadgeItem[];
   equippedItems?: Record<string, string>;
   onOpenShop?: () => void;
+  onSignOut?: () => void;
 }
 
 export function ProfileView({
@@ -54,11 +58,14 @@ export function ProfileView({
   badges = [],
   equippedItems = {},
   onOpenShop,
+  onSignOut,
 }: ProfileViewProps) {
   const [editing, setEditing] = useState(false);
   const [draftName, setDraftName] = useState(userName);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
-  const [profileTab, setProfileTab] = useState<"posts" | "reposts">("posts");
+  const [profileTab, setProfileTab] = useState<"posts" | "reposts" | "settings">("posts");
+  const [emailInput, setEmailInput] = useState("");
+  const [emailStatus, setEmailStatus] = useState("");
 
   const avatarInputRef = useRef<HTMLInputElement | null>(null);
   const coverInputRef = useRef<HTMLInputElement | null>(null);
@@ -339,8 +346,8 @@ export function ProfileView({
         </span>
       </button>
 
-      {/* Instagram / Twitter Tabs: Posts & Reposts */}
-      <div className="grid grid-cols-2 border-b border-white/10">
+      {/* Instagram / Twitter Tabs: Posts, Reposts & Settings */}
+      <div className="grid grid-cols-3 border-b border-white/10">
         <button
           type="button"
           onClick={() => setProfileTab("posts")}
@@ -365,7 +372,88 @@ export function ProfileView({
           <Repeat2 className="h-3.5 w-3.5" />
           Reposts ({repostedBooks.length})
         </button>
+        <button
+          type="button"
+          onClick={() => setProfileTab("settings")}
+          className={`flex items-center justify-center gap-1.5 py-3 text-xs font-bold transition ${
+            profileTab === "settings"
+              ? "border-b-2 border-white text-white"
+              : "text-[#A49FB2] hover:text-white"
+          }`}
+        >
+          <Settings className="h-3.5 w-3.5" />
+          Settings
+        </button>
       </div>
+
+      {/* Settings Tab */}
+      {profileTab === "settings" && (
+        <div className="space-y-4">
+          <div className="glass-surface rounded-2xl p-4">
+            <h3 className="flex items-center gap-2 text-sm font-bold text-white">
+              <Mail className="h-4 w-4 text-violet-300" />
+              Secure Account with Email
+            </h3>
+            <p className="mt-1 text-xs text-[#A49FB2]">
+              Add an email address to secure your StashMind account.
+            </p>
+            <div className="mt-3 flex gap-2">
+              <input
+                type="email"
+                value={emailInput}
+                onChange={(e) => setEmailInput(e.target.value)}
+                placeholder="you@example.com"
+                className="flex-1 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-white placeholder:text-white/30 focus:border-violet-400/60 focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={async () => {
+                  setEmailStatus("");
+                  try {
+                    const res = await fetch("/api/auth", {
+                      method: "PATCH",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        username: userName,
+                        email: emailInput,
+                      }),
+                    });
+                    const data = await res.json();
+                    setEmailStatus(
+                      res.ok
+                        ? "Email saved!"
+                        : data.error || "Failed to save email."
+                    );
+                  } catch {
+                    setEmailStatus("Network error.");
+                  }
+                }}
+                className="rounded-xl bg-white px-4 py-2 text-xs font-bold text-[#0E0B14] transition hover:bg-white/90"
+              >
+                Save
+              </button>
+            </div>
+            {emailStatus && (
+              <p className="mt-2 text-xs font-medium text-emerald-300">
+                {emailStatus}
+              </p>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={async () => {
+              await fetch("/api/auth", { method: "DELETE" }).catch(() => {});
+              localStorage.removeItem("stashmind_active_user");
+              onSignOut?.();
+            }}
+            className="flex w-full items-center justify-center gap-2 rounded-2xl border border-red-400/30 bg-red-500/10 py-3 text-xs font-bold text-red-300 transition hover:bg-red-500/20"
+          >
+            <LogOut className="h-4 w-4" />
+            Sign Out
+          </button>
+        </div>
+      )}
 
       {/* Posts Tab */}
       {profileTab === "posts" && (

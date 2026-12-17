@@ -87,8 +87,14 @@ export function StashMindApp({
       const savedCover = localStorage.getItem(COVER_KEY);
       if (savedCover) setCoverUrl(savedCover);
 
-      const savedPosts = localStorage.getItem(POSTS_KEY);
-      if (savedPosts) setPosts(JSON.parse(savedPosts) as TimelinePost[]);
+    fetch("/api/posts")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (Array.isArray(data?.posts) && data.posts.length > 0) {
+          setPosts(data.posts);
+        }
+      })
+      .catch(() => {});
 
       const savedSocial = localStorage.getItem(SOCIAL_KEY);
       if (savedSocial) setSocial(JSON.parse(savedSocial) as BookSocialState);
@@ -228,6 +234,16 @@ export function StashMindApp({
       }
       return next;
     });
+    fetch("/api/posts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        authorName: post.authorName || userName,
+        authorAvatar: avatarUrl,
+        bookTitle: post.bookTitle,
+        content: post.content,
+      }),
+    }).catch(() => {});
     setActiveTab("home");
   };
 
@@ -369,15 +385,58 @@ export function StashMindApp({
       <AnimatePresence>
         {!isUnlocked && (
           <UnlockScreen
-            userName={userName}
+            userName={isAuthenticated ? userName : undefined}
             onUnlock={() => setIsUnlocked(true)}
           />
         )}
         {isUnlocked && !isAuthenticated && (
           <AuthGate
-            onAuthenticated={(name) => {
+            onAuthenticated={(name, isNewAccount) => {
+              const prevName = localStorage.getItem(USER_NAME_KEY);
+              if (
+                isNewAccount ||
+                (prevName && prevName.toLowerCase() !== name.toLowerCase())
+              ) {
+                localStorage.removeItem(AVATAR_KEY);
+                localStorage.removeItem(COVER_KEY);
+                localStorage.removeItem(POSTS_KEY);
+                localStorage.removeItem(SOCIAL_KEY);
+                localStorage.removeItem(LOCAL_STORAGE_KEY);
+                setAvatarUrl(null);
+                setCoverUrl(null);
+                setPosts([]);
+                setTokens(0);
+                setBadges([]);
+                setPurchasedItemIds([]);
+                setEquippedItems({});
+              }
+              localStorage.setItem(USER_NAME_KEY, name);
               setUserName(name);
               setIsAuthenticated(true);
+              fetch("/api/progress")
+                .then((r) => (r.ok ? r.json() : null))
+                .then((data) => {
+                  if (data?.progress) setProgress(data.progress);
+                })
+                .catch(() => {});
+              fetch("/api/reels")
+                .then((r) => (r.ok ? r.json() : null))
+                .then((data) => {
+                  if (data) {
+                    if (Array.isArray(data.reels)) setReels(data.reels);
+                    if (Array.isArray(data.badges)) setBadges(data.badges);
+                    if (typeof data.tokens === "number") setTokens(data.tokens);
+                  }
+                })
+                .catch(() => {});
+              fetch("/api/posts")
+                .then((r) => (r.ok ? r.json() : null))
+                .then((data) => {
+                  if (Array.isArray(data?.posts)) {
+                    setPosts(data.posts);
+                  }
+                })
+                .catch(() => {});
             }}
           />
         )}
@@ -479,13 +538,18 @@ export function StashMindApp({
               onChangeAvatar={handleChangeAvatar}
               onChangeCover={handleChangeCover}
               progress={progress}
-              posts={posts}
+              posts={posts.filter(
+                (p) => p.authorName.toLowerCase() === userName.toLowerCase()
+              )}
               repostedBooks={repostedBooks}
               onSelectBook={(book) => setSelectedBook(book)}
               tokens={tokens}
               badges={badges}
               equippedItems={equippedItems}
               onOpenShop={() => setShopOpen(true)}
+              onSignOut={() => {
+                setIsAuthenticated(false);
+              }}
             />
           )}
         </main>

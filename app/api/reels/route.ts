@@ -1,30 +1,30 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getCurrentUserId } from "@/lib/current-user";
 import { REEL_BADGE_TIERS, TOKENS_PER_REEL } from "@/lib/shop-catalog";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-const DEFAULT_USER_ID = "default-reader";
-
-async function ensureUserState() {
+async function ensureUserState(userId: string) {
   return prisma.userState.upsert({
-    where: { id: DEFAULT_USER_ID },
+    where: { id: userId },
     update: {},
-    create: { id: DEFAULT_USER_ID },
+    create: { id: userId },
   });
 }
 
 export async function GET() {
   try {
+    const userId = await getCurrentUserId();
     const [reels, badges, userState] = await Promise.all([
       prisma.videoReel.findMany({
         orderBy: { createdAt: "desc" },
       }),
       prisma.userBadge.findMany({
-        where: { userId: DEFAULT_USER_ID },
+        where: { userId },
         orderBy: { earnedAt: "desc" },
       }),
-      ensureUserState(),
+      ensureUserState(userId),
     ]);
 
     return NextResponse.json({
@@ -40,6 +40,7 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
+    const userId = await getCurrentUserId();
     const contentType = request.headers.get("content-type") || "";
     let bookId = "";
     let bookTitle = "";
@@ -64,10 +65,16 @@ export async function POST(request: NextRequest) {
       const ext = path.extname(file.name) || ".mp4";
       const fileName = `reel-${Date.now()}-${Math.random().toString(36).slice(2, 8)}${ext}`;
       const uploadDir = path.join(process.cwd(), "public", "uploads", "reels");
-      await mkdir(uploadDir, { recursive: true });
       const buffer = Buffer.from(await file.arrayBuffer());
-      await writeFile(path.join(uploadDir, fileName), buffer);
-      videoUrl = `/uploads/reels/${fileName}`;
+      try {
+        await mkdir(uploadDir, { recursive: true });
+        await writeFile(path.join(uploadDir, fileName), buffer);
+        videoUrl = `/uploads/reels/${fileName}`;
+      } catch {
+        // Fallback for read-only serverless filesystems (e.g. Vercel)
+        const mime = file.type || "video/mp4";
+        videoUrl = `data:${mime};base64,${buffer.toString("base64")}`;
+      }
     } else {
       const body = await request.json();
       bookId = String(body.bookId || "").trim();
@@ -85,13 +92,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    await ensureUserState();
+    await ensureUserState(userId);
 
     const reelId = `reel-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     const reel = await prisma.videoReel.create({
       data: {
         id: reelId,
-        userId: DEFAULT_USER_ID,
+        userId: userId,
         authorName,
         bookId,
         bookTitle,
@@ -102,14 +109,14 @@ export async function POST(request: NextRequest) {
     });
 
     const updatedUser = await prisma.userState.update({
-      where: { id: DEFAULT_USER_ID },
+      where: { id: userId },
       data: {
         tokens: { increment: TOKENS_PER_REEL },
       },
     });
 
     const bookReelCount = await prisma.videoReel.count({
-      where: { userId: DEFAULT_USER_ID, bookId },
+      where: { userId: userId, bookId },
     });
 
     const newBadges = [];
@@ -118,7 +125,7 @@ export async function POST(request: NextRequest) {
         const existing = await prisma.userBadge.findUnique({
           where: {
             userId_bookId_badgeTier: {
-              userId: DEFAULT_USER_ID,
+              userId: userId,
               bookId,
               badgeTier: tierDef.tier,
             },
@@ -128,7 +135,7 @@ export async function POST(request: NextRequest) {
           const created = await prisma.userBadge.create({
             data: {
               id: `badge-${bookId}-${tierDef.tier}-${Date.now()}`,
-              userId: DEFAULT_USER_ID,
+              userId: userId,
               bookId,
               bookTitle,
               badgeTier: tierDef.tier,

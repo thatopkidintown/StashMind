@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, Sparkles, User, Lock, Eye, EyeOff } from "lucide-react";
 
 interface AuthGateProps {
-  onAuthenticated: (username: string) => void;
+  onAuthenticated: (username: string, isNewAccount?: boolean) => void;
 }
 
 export function AuthGate({ onAuthenticated }: AuthGateProps) {
@@ -17,7 +17,7 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = username.trim();
     if (!trimmed) {
@@ -33,40 +33,30 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
       return;
     }
 
+    setError("");
     try {
-      const raw = localStorage.getItem("stashmind_auth_accounts");
-      const accounts: Record<string, string> = raw ? JSON.parse(raw) : {};
-
-      if (mode === "signup") {
-        accounts[trimmed.toLowerCase()] = password;
-        localStorage.setItem("stashmind_auth_accounts", JSON.stringify(accounts));
-      } else {
-        if (
-          accounts[trimmed.toLowerCase()] &&
-          accounts[trimmed.toLowerCase()] !== password
-        ) {
-          setError("Incorrect password for this account.");
-          return;
-        }
-        if (!accounts[trimmed.toLowerCase()]) {
-          accounts[trimmed.toLowerCase()] = password;
-          localStorage.setItem(
-            "stashmind_auth_accounts",
-            JSON.stringify(accounts)
-          );
-        }
+      const res = await fetch("/api/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode, username: trimmed, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Authentication failed.");
+        return;
       }
 
+      if (mode === "signup") {
+        localStorage.clear();
+      }
       localStorage.setItem("stashmind_active_user", trimmed);
-      const profileRaw = localStorage.getItem("stashmind_profile");
-      const profile = profileRaw ? JSON.parse(profileRaw) : {};
       localStorage.setItem(
         "stashmind_profile",
-        JSON.stringify({ ...profile, name: trimmed })
+        JSON.stringify({ name: trimmed, bio: "", avatarUrl: "" })
       );
-      onAuthenticated(trimmed);
+      onAuthenticated(trimmed, mode === "signup");
     } catch {
-      onAuthenticated(trimmed);
+      setError("Network error. Please try again.");
     }
   };
 

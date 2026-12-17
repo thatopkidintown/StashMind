@@ -11,7 +11,7 @@ function getGreeting(): string {
 }
 
 interface UnlockScreenProps {
-  userName: string;
+  userName?: string;
   onUnlock: () => void;
 }
 
@@ -48,7 +48,7 @@ export function UnlockScreen({ userName, onUnlock }: UnlockScreenProps) {
           className="relative z-10 text-center"
         >
           <h1 className="font-editorial text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl">
-            {greeting} {userName}
+            {userName ? `${greeting} ${userName}` : greeting}
           </h1>
         </motion.div>
 

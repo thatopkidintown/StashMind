@@ -61,6 +61,24 @@ model QuizQuestion {
   @@unique([discussionId, order])
 }
 
+model TimelinePost {
+  id           String   @id @default(cuid())
+  authorName   String
+  authorAvatar String?
+  bookId       String?
+  bookTitle    String?
+  content      String
+  createdAt    DateTime @default(now())
+}
+
+model UserAccount {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  email        String?
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
 model UserState {
   id                         String   @id @default("default-reader")
   xp                         Int      @default(0)
