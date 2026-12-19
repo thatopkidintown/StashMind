@@ -75,7 +75,7 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
 
         <div className="relative z-10 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-violet-300">
           <Sparkles className="h-4 w-4" />
-          <span>StashMind</span>
+          <span>MinuteRead</span>
         </div>
 
         <div className="glass-surface-elevated relative z-10 rounded-[28px] p-6">

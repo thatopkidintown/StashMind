@@ -395,7 +395,7 @@ export function ProfileView({
               Secure Account with Email
             </h3>
             <p className="mt-1 text-xs text-[#A49FB2]">
-              Add an email address to secure your StashMind account.
+              Add an email address to secure your MinuteRead account.
             </p>
             <div className="mt-3 flex gap-2">
               <input

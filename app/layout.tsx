@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "StashMind — Micro-Learning Book Insights",
+  title: "MinuteRead — Micro-Learning Book Insights",
   description:
     "Gamified micro-learning book summary app. Swipe bite-sized Idea Flashcards, pass Checkpoint Quizzes, and build your personal Stash.",
 };
