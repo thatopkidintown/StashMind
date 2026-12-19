@@ -1,50 +1,50 @@
 import { NextResponse } from "next/server";
-import {
-  getCategoryLeaderboard,
-  recomputeUserLearningScores,
-  setLeaderboardOptOut,
-  consumeStreakFreeze,
-  type LeaderboardCategory,
-  type LeaderboardWindow,
-} from "@/lib/mechanics/gamification-engine";
+import { prisma } from "@/lib/prisma";
+import { getCurrentUserId } from "@/lib/current-user";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const category = (searchParams.get("category") ??
-    "understanding") as LeaderboardCategory;
-  const window = (searchParams.get("window") ?? "weekly") as LeaderboardWindow;
-
-  const [leaderboard, scores] = await Promise.all([
-    getCategoryLeaderboard({ category, window }),
-    recomputeUserLearningScores(),
-  ]);
-
-  return NextResponse.json({ leaderboard, scores });
-}
-
-export async function POST(request: Request) {
+export async function GET() {
   try {
-    const body = (await request.json()) as
-      | { action: "opt_out"; optOut: boolean }
-      | { action: "use_streak_freeze" };
+    const currentUserId = await getCurrentUserId();
+    const currentUsername = currentUserId.replace(/^user:/, "").toLowerCase();
 
-    if (body.action === "opt_out") {
-      const updated = await setLeaderboardOptOut("default-reader", body.optOut);
-      return NextResponse.json({ scores: updated });
-    }
+    const [accounts, states] = await Promise.all([
+      prisma.userAccount.findMany(),
+      prisma.userState.findMany({
+        where: { id: { startsWith: "user:" } },
+      }),
+    ]);
 
-    if (body.action === "use_streak_freeze") {
-      const result = await consumeStreakFreeze("default-reader");
-      return NextResponse.json(result);
-    }
-
-    return NextResponse.json({ error: "Unknown action" }, { status: 400 });
-  } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed" },
-      { status: 500 }
+    const stateMap = new Map(
+      states.map((s) => [s.id.replace(/^user:/, "").toLowerCase(), s])
     );
+
+    const readers = accounts
+      .map((a) => {
+        const key = a.username.toLowerCase();
+        const s = stateMap.get(key);
+        let booksRead = 0;
+        try {
+          booksRead = JSON.parse(s?.completedBookIdsJson || "[]").length;
+        } catch {
+          booksRead = 0;
+        }
+        return {
+          id: `user:${key}`,
+          name: a.username,
+          avatarUrl: a.avatarUrl ?? null,
+          xp: s?.xp ?? 0,
+          booksRead,
+          streak: s?.streak ?? 1,
+          isYou: key === currentUsername,
+        };
+      })
+      .sort((a, b) => b.xp - a.xp);
+
+    return NextResponse.json({ readers });
+  } catch (error) {
+    console.error("GET /api/leaderboards failed:", error);
+    return NextResponse.json({ readers: [] }, { status: 500 });
   }
 }

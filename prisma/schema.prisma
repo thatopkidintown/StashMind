@@ -75,8 +75,19 @@ model UserAccount {
   id           String   @id @default(cuid())
   username     String   @unique
   email        String?
+  avatarUrl    String?
+  coverUrl     String?
   passwordHash String
   createdAt    DateTime @default(now())
+}
+
+model UserFollow {
+  id                String   @id @default(cuid())
+  followerUsername  String
+  followingUsername String
+  createdAt         DateTime @default(now())
+
+  @@unique([followerUsername, followingUsername])
 }
 
 model UserState {

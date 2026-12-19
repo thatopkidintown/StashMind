@@ -20,6 +20,7 @@ import {
 import { LeaderboardView } from "./LeaderboardView";
 import { BookCover } from "./BookCover";
 import { getReaderLevel } from "@/lib/gamification";
+import { getLeagueForXp } from "@/lib/leagues";
 import type { BookData, UserProgressState } from "@/lib/types";
 import type { TimelinePost } from "./CreatePostModal";
 import type { UserBadgeItem } from "./ReelUploadModal";
@@ -117,7 +118,7 @@ export function ProfileView({
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to Profile
         </button>
-        <LeaderboardView progress={progress} />
+        <LeaderboardView userName={userName} progress={progress} />
       </div>
     );
   }
@@ -242,6 +243,15 @@ export function ProfileView({
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="font-editorial text-xl font-bold text-white">
                 {userName}
+                <span className="rgb-text-cycle ml-1.5 inline-flex items-center rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[10px] font-black tracking-wider align-middle">
+                  {userName.trim().toLowerCase() === "airy" ? "DEV" : "ALPHA"}
+                </span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={getLeagueForXp(progress.xp).gemUrl}
+                  alt={getLeagueForXp(progress.xp).name}
+                  className="ml-1.5 inline-block h-5 w-5 object-contain align-middle"
+                />
               </h1>
               {equippedTitle && (
                 <span
@@ -328,14 +338,19 @@ export function ProfileView({
       <button
         type="button"
         onClick={() => setShowLeaderboard(true)}
-        className="glass-surface group flex w-full items-center justify-between gap-3 rounded-2xl border border-amber-400/25 bg-gradient-to-r from-amber-400/15 via-violet-500/10 to-transparent p-4 text-left transition hover:border-amber-400/50"
+        className="glass-surface league-glimmer group flex w-full items-center justify-between gap-3 rounded-2xl border border-amber-400/25 bg-gradient-to-r from-amber-400/15 via-violet-500/10 to-transparent p-4 text-left transition hover:border-amber-400/50"
       >
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-300 to-orange-500 text-[#140F04] shadow-sm">
-            <Trophy className="h-5 w-5" />
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={getLeagueForXp(progress.xp).gemUrl}
+            alt={getLeagueForXp(progress.xp).name}
+            className="h-11 w-11 shrink-0 object-contain"
+          />
           <div>
-            <p className="text-sm font-bold text-white">Obsidian League</p>
+            <p className="text-sm font-bold text-white">
+              {getLeagueForXp(progress.xp).name} League
+            </p>
             <p className="text-[11px] font-medium text-[#A49FB2]">
               {progress.xp} XP · Tap to view leaderboard & your rank
             </p>

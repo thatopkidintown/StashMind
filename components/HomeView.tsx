@@ -15,6 +15,7 @@ import type { BookData, UserProgressState } from "@/lib/types";
 import type { TimelinePost } from "./CreatePostModal";
 import { ReelCard } from "./ReelCard";
 import type { VideoReelItem } from "./ReelUploadModal";
+import { UserIdentity } from "./UserIdentity";
 
 interface HomeViewProps {
   userName: string;
@@ -26,6 +27,8 @@ interface HomeViewProps {
   reels?: VideoReelItem[];
   onOpenReelUpload?: () => void;
   onLikeReel?: (id: string) => void;
+  interests?: string[];
+  onSelectUser?: (username: string, fullPage?: boolean) => void;
 }
 
 // Deterministic 14-week (98-day) GitHub-style activity heatmap
@@ -74,6 +77,8 @@ export function HomeView({
   reels = [],
   onOpenReelUpload,
   onLikeReel,
+  interests = [],
+  onSelectUser,
 }: HomeViewProps) {
   const levelInfo = getReaderLevel(progress.xp);
   const heatmap = buildHeatmapMatrix(progress.dailyXpEarned);
@@ -87,9 +92,13 @@ export function HomeView({
     )
   );
   const hasStartedBooks = startedBooks.length > 0;
+  const interestMatches =
+    interests.length > 0
+      ? books.filter((b) => interests.includes(b.category))
+      : [];
   const continueReadingBooks = hasStartedBooks
     ? startedBooks.slice(0, 2)
-    : books.slice(0, 2);
+    : (interestMatches.length > 0 ? interestMatches : books).slice(0, 4);
 
   const friendsReading = [
     {
@@ -323,22 +332,52 @@ export function HomeView({
                 onLikeReel={onLikeReel ?? (() => {})}
               />
             ))}
-            {posts.map((post) => (
+            {posts.map((post) => {
+              const formatPostTime = (raw: string) => {
+                const d = new Date(raw);
+                if (Number.isNaN(d.getTime())) return raw;
+                const diffMs = Date.now() - d.getTime();
+                const diffHrs = Math.floor(diffMs / 3600000);
+                if (diffHrs < 1) return "Just now";
+                if (diffHrs < 24) return `${diffHrs}h ago`;
+                const diffDays = Math.floor(diffHrs / 24);
+                if (diffDays === 1) return "Yesterday";
+                if (diffDays < 7) {
+                  return d.toLocaleDateString("en-US", { weekday: "long" });
+                }
+                return d.toLocaleDateString("en-GB", {
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                });
+              };
+              return (
               <div
                 key={post.id}
+                onPointerDown={(e) => {
+                  const target = e.currentTarget;
+                  const timer = window.setTimeout(() => {
+                    onSelectUser?.(post.authorName, false);
+                  }, 450);
+                  target.dataset.holdTimer = String(timer);
+                }}
+                onPointerUp={(e) => {
+                  const t = e.currentTarget.dataset.holdTimer;
+                  if (t) window.clearTimeout(Number(t));
+                }}
+                onPointerLeave={(e) => {
+                  const t = e.currentTarget.dataset.holdTimer;
+                  if (t) window.clearTimeout(Number(t));
+                }}
                 className="glass-surface rounded-2xl p-4 space-y-2"
               >
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-amber-300 to-orange-500 text-[10px] font-extrabold text-[#140F04]">
-                      {post.authorName.slice(0, 2).toUpperCase()}
-                    </div>
-                    <span className="text-xs font-bold text-white">
-                      {post.authorName}
-                    </span>
-                  </div>
+                  <UserIdentity
+                    username={post.authorName}
+                    onSelectUser={(uname) => onSelectUser?.(uname, true)}
+                  />
                   <span className="text-[10px] text-[#A49FB2]">
-                    {post.createdAt}
+                    {formatPostTime(post.createdAt)}
                   </span>
                 </div>
                 <p className="text-sm leading-relaxed text-[#E3DFF0]">
@@ -350,7 +389,8 @@ export function HomeView({
                   </span>
                 )}
               </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       )}

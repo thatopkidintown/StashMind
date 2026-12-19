@@ -48,7 +48,7 @@ export function UnlockScreen({ userName, onUnlock }: UnlockScreenProps) {
           className="relative z-10 text-center"
         >
           <h1 className="font-editorial text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl">
-            {userName ? `${greeting} ${userName}` : greeting}
+            MinuteRead
           </h1>
         </motion.div>
 

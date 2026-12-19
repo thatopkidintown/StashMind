@@ -69,3 +69,44 @@ body {
   background: rgba(255, 255, 255, 0.16);
   border-radius: 9999px;
 }
+
+
+@keyframes rgbTextCycle {
+  0% { color: #ff3b30; }
+  25% { color: #ffcc00; }
+  50% { color: #34c759; }
+  75% { color: #00c7be; }
+  100% { color: #ff3b30; }
+}
+
+.rgb-text-cycle {
+  animation: rgbTextCycle 3s linear infinite;
+}
+
+
+@keyframes leagueGlimmer {
+  0% { transform: translateX(-150%) skewX(-20deg); }
+  100% { transform: translateX(250%) skewX(-20deg); }
+}
+
+.league-glimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.league-glimmer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 100%
+  );
+  animation: leagueGlimmer 2.8s ease-in-out infinite;
+  pointer-events: none;
+}

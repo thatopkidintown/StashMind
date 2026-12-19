@@ -12,6 +12,8 @@ import { FlashcardReader } from "./FlashcardReader";
 import { CreatePostModal, type TimelinePost } from "./CreatePostModal";
 import { UnlockScreen } from "./UnlockScreen";
 import { AuthGate } from "./AuthGate";
+import { InterestPicker } from "./InterestPicker";
+import { PublicProfileModal } from "./PublicProfileModal";
 import {
   ReelUploadModal,
   type UserBadgeItem,
@@ -46,6 +48,12 @@ export function StashMindApp({
 }: StashMindAppProps) {
   const [isUnlocked, setIsUnlocked] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [needsInterests, setNeedsInterests] = useState(false);
+  const [interests, setInterests] = useState<string[]>([]);
+  const [viewingUser, setViewingUser] = useState<{
+    username: string;
+    fullPage: boolean;
+  } | null>(null);
 
   const [reels, setReels] = useState<VideoReelItem[]>([]);
   const [badges, setBadges] = useState<UserBadgeItem[]>([]);
@@ -213,6 +221,11 @@ export function StashMindApp({
     } catch {
       // ignore
     }
+    fetch("/api/profile", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ avatarUrl: dataUrl }),
+    }).catch(() => {});
   };
 
   const handleChangeCover = (dataUrl: string) => {
@@ -222,6 +235,11 @@ export function StashMindApp({
     } catch {
       // ignore
     }
+    fetch("/api/profile", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ coverUrl: dataUrl }),
+    }).catch(() => {});
   };
 
   const handlePostCreated = (post: TimelinePost) => {
@@ -413,6 +431,10 @@ export function StashMindApp({
               localStorage.setItem(USER_NAME_KEY, name);
               setUserName(name);
               setIsAuthenticated(true);
+              if (isNewAccount) {
+                setInterests([]);
+                setNeedsInterests(true);
+              }
               fetch("/api/progress")
                 .then((r) => (r.ok ? r.json() : null))
                 .then((data) => {
@@ -437,6 +459,21 @@ export function StashMindApp({
                   }
                 })
                 .catch(() => {});
+            }}
+          />
+        )}
+        {isUnlocked && isAuthenticated && needsInterests && (
+          <InterestPicker
+            categories={Array.from(
+              new Set(initialBooks.map((b) => b.category))
+            ).sort()}
+            onComplete={(selected) => {
+              setInterests(selected);
+              localStorage.setItem(
+                "minuteread_interests",
+                JSON.stringify(selected)
+              );
+              setNeedsInterests(false);
             }}
           />
         )}
@@ -486,6 +523,10 @@ export function StashMindApp({
         <main className="px-4 py-5">
           {activeTab === "home" && (
             <HomeView
+              interests={interests}
+              onSelectUser={(uname, fullPage = true) =>
+                setViewingUser({ username: uname, fullPage })
+              }
               userName={userName}
               books={books}
               progress={progress}
@@ -742,6 +783,14 @@ export function StashMindApp({
         onEquip={handleEquipItem}
         onUnequip={handleUnequipItem}
       />
+      {viewingUser && (
+        <PublicProfileModal
+          targetUsername={viewingUser.username}
+          currentUsername={userName}
+          fullPage={viewingUser.fullPage}
+          onClose={() => setViewingUser(null)}
+        />
+      )}
     </div>
   );
 }
